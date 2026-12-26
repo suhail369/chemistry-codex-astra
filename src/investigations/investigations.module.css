@@ -1,0 +1,43 @@
+.instrument {
+  background: #f5faf6;
+  border: 2px solid #52786d;
+  border-radius: 16px;
+  padding: clamp(10px, 2vw, 18px);
+  margin-block: 16px 0;
+}
+.scale {
+  display: grid;
+  grid-template-columns: repeat(15, minmax(0, 1fr));
+  row-gap: 4px;
+  font-size: clamp(0.6rem, 1.6vw, 0.8rem);
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+.scale > span {
+  display: grid;
+  place-items: center;
+  min-height: 35px;
+}
+.acid {
+  background: #ffc4a2;
+}
+.neutral {
+  background: #b6e9c4;
+}
+.base {
+  background: #d5c7fa;
+}
+.selected {
+  font-weight: 950;
+  outline: 2px solid var(--ink);
+  background: white;
+}
+.reading {
+  min-height: 1.35em;
+  font-weight: 850;
+}
+@media (max-width: 350px) {
+  .scale {
+    grid-template-columns: repeat(8, minmax(0, 1fr));
+  }
+}

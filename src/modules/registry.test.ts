@@ -1,6 +1,6 @@
 import { test, expect } from "vitest";
 import { modules } from "./registry";
-test("the first six phases are open", () => {
+test("all eight phases are open", () => {
   expect(modules).toHaveLength(8);
   expect(modules.filter((m) => m.status === "open").map((m) => m.id)).toEqual([
     "periodic-table",
@@ -9,5 +9,7 @@ test("the first six phases are open", () => {
     "mixtures",
     "bonds",
     "reactions",
+    "acids",
+    "detective",
   ]);
 });

@@ -3,7 +3,8 @@ import { doc, onSnapshot, setDoc } from "firebase/firestore";
 import { check, db, report } from "../firebase/app";
 import { useChild } from "../people/ChildContext";
 
-export type LessonId = "atom" | "mixtures" | "bonds" | "reactions";
+export type LessonId =
+  "atom" | "mixtures" | "bonds" | "reactions" | "acids" | "detective";
 
 const progressDoc = (family: string, child: string, lesson: LessonId) =>
   doc(db, "families", family, "children", child, "progress", lesson);

@@ -258,6 +258,63 @@ for (const width of [1280, 390])
     await expect(
       page.getByRole("heading", { name: "All three reactions balanced!" }),
     ).toBeVisible();
+    await page.getByRole("link", { name: /Back to Element Town/ }).click();
+    const openAcids = () =>
+      page.getByRole("link", { name: "Acids and bases" }).click();
+    await openAcids();
+    await expect(exact(page, "Acidic")).toBeDisabled();
+    await exact(page, "Measure pH").click();
+    await expect(page.getByText("Indicator reading: pH 3")).toBeVisible();
+    await exact(page, "Basic").click();
+    await expect(page.getByText(/Read the evidence again/)).toBeVisible();
+    await accessible(page);
+    await exact(page, "Acidic").click();
+    await expect(
+      page.getByText("Progress saved", { exact: true }),
+    ).toBeVisible();
+    await page.reload();
+    await exact(page, "Asha").click();
+    await openAcids();
+    await expect(page.getByRole("heading", { name: "Sample B" })).toBeVisible();
+    await exact(page, "Measure pH").click();
+    await exact(page, "Neutral").click();
+    await exact(page, "Next sample →").click();
+    await exact(page, "Measure pH").click();
+    await exact(page, "Basic").click();
+    await expect(
+      page.getByText("Progress saved", { exact: true }),
+    ).toBeVisible();
+    await exact(page, "Finish challenge").click();
+    await expect(
+      page.getByRole("heading", { name: "All three samples classified!" }),
+    ).toBeVisible();
+    await page.getByRole("link", { name: /Back to Element Town/ }).click();
+    const openDetective = () =>
+      page.getByRole("link", { name: "Chemistry detective" }).click();
+    await openDetective();
+    await exact(page, "Oxygen").click();
+    await expect(
+      page.getByText("Progress saved", { exact: true }),
+    ).toBeVisible();
+    await page.reload();
+    await exact(page, "Asha").click();
+    await openDetective();
+    await expect(
+      page.getByRole("heading", { name: "The mixed-up gas sample" }),
+    ).toBeVisible();
+    for (const answer of ["Mixture", "1", "Basic"]) {
+      await exact(page, answer).click();
+      await exact(
+        page,
+        answer === "Basic" ? "Finish challenge" : "Next case →",
+      ).click();
+    }
+    await expect(
+      page.getByRole("heading", { name: "All four cases solved!" }),
+    ).toBeVisible();
+    await expect(
+      page.getByText("Progress saved", { exact: true }),
+    ).toBeVisible();
     await exact(page, "Asha").click();
     await exact(page, "Ravi").click();
     await openStates();
@@ -288,6 +345,17 @@ for (const width of [1280, 390])
         .filter({ has: page.getByText("Reactions", { exact: true }) });
     await expect(reactions(first)).toContainText("3/3 complete");
     await expect(reactions(second)).toContainText("0/3 complete");
+    for (const [title, total] of [
+      ["Acids and bases", 3],
+      ["Chemistry detective", 4],
+    ] as const) {
+      await expect(
+        first.locator("dl > div").filter({ hasText: title }),
+      ).toContainText(`${total}/${total} complete`);
+      await expect(
+        second.locator("dl > div").filter({ hasText: title }),
+      ).toContainText(`0/${total} complete`);
+    }
     const bonds = (panel: typeof first) =>
       panel.locator("dl > div").filter({ hasText: "Bonds and formulas" });
     await expect(bonds(first)).toContainText("3/3 complete");

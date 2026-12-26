@@ -1,3 +1,4 @@
+import { AcidsLab, DetectiveLab } from "./investigations/Investigations";
 import { ReactionsLab } from "./reactions/ReactionsLab";
 import { BondsLab } from "./bonds/BondsLab";
 import { MixturesLab } from "./mixtures/MixturesLab";
@@ -68,6 +69,8 @@ function App() {
       <Route path="/mixtures" element={<MixturesLab />} />
       <Route path="/bonds" element={<BondsLab />} />
       <Route path="/reactions" element={<ReactionsLab />} />
+      <Route path="/acids" element={<AcidsLab />} />
+      <Route path="/detective" element={<DetectiveLab />} />
       <Route path="/states" element={<StatesLab />} />
       <Route path="/table/:symbol?" element={<TableScreen />} />
       <Route

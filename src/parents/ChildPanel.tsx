@@ -1,3 +1,4 @@
+import { acidsCases, detectiveCases } from "../investigations/model";
 import { reactions } from "../reactions/model";
 import { builds } from "../atoms/model";
 import { examples } from "../mixtures/model";
@@ -39,6 +40,12 @@ const lessons = [
   },
   { id: "bonds", title: "Bonds and formulas", total: formulaTasks.length },
   { id: "reactions", title: "Reactions", total: reactions.length },
+  { id: "acids", title: "Acids and bases", total: acidsCases.length },
+  {
+    id: "detective",
+    title: "Chemistry detective",
+    total: detectiveCases.length,
+  },
 ] as const;
 
 function LessonProgress({

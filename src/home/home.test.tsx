@@ -64,8 +64,10 @@ test("later titles are not links", () => {
     screen.getByRole("link", { name: modules[1].title }).getAttribute("href"),
   ).toBe("/states");
   for (const m of modules.slice(6))
-    expect(screen.getByText(m.title).closest("a")).toBeNull();
-  expect(screen.getAllByText("Later")).toHaveLength(2);
+    expect(
+      screen.getByRole("link", { name: m.title }).getAttribute("href"),
+    ).toBe(m.path);
+  expect(screen.queryByText("Later")).toBeNull();
   expect(
     screen.getByText("Start Pack 1").closest("a")?.getAttribute("href"),
   ).toBe("/mission/1");
