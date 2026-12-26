@@ -39,6 +39,17 @@ npx firebase emulators:exec --project demo-town --only auth,firestore "npx vites
 5. Register a web app and copy its Firebase configuration values into a local `.env.local` using [the example](.env.example).
 6. Review and fill in the **Checked by** column in [the content review](docs/content-review.md).
 
-After release approval, deploy the Firestore rules before Firebase Hosting. At the hosted URL, the owner can sign in and create the real child profiles. Confirm that an account without an invitation cannot access the family.
+## Deploy on Netlify
+
+[netlify.toml](netlify.toml) sets the build command to `npm run build` and the publish directory to `dist`. Netlify reads the Node version from `.nvmrc`. The app uses hash-based routes, so its links work on Netlify without a redirect rule.
+
+After release approval:
+
+1. Deploy the Firestore rules to the live Firebase project with `npx firebase deploy --only firestore:rules --project element-town`.
+2. Import the GitHub repository into Netlify from the branch you want to publish. Before submitting the first deployment, import the four `VITE_FIREBASE_*` values from your local `.env.local` into the site's build environment. Git ignores this file, so Netlify needs its own copy of the values.
+3. Open **Authentication → Settings → Authorized domains** in Firebase and add the full hostname of the Netlify site, such as `your-site.netlify.app`. Add your custom hostname too if visitors use it. Keep `VITE_FIREBASE_AUTH_DOMAIN` set to `element-town.firebaseapp.com`.
+4. At the Netlify URL, sign in as the owner, create the child profiles, and check that an account without an invitation cannot access the family.
+
+See the [Netlify Vite guide](https://docs.netlify.com/build/frameworks/framework-setup-guides/vite/) and [Firebase authorized domains](https://firebase.google.com/docs/auth/faq-and-troubleshooting#what_are_authorized_domains_and_how_do_i_configure_them).
 
 See [adding a module](docs/adding-a-module.md) for the extension points. Periodic table data comes from [PubChem](https://pubchem.ncbi.nlm.nih.gov/periodic-table/).
