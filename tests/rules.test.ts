@@ -1,4 +1,6 @@
 import { test, beforeAll, afterAll } from "vitest";
+import { changeMemberEmail } from "../src/firebase/family";
+import type { Firestore } from "firebase/firestore";
 import {
   initializeTestEnvironment,
   assertFails,
@@ -88,4 +90,44 @@ test("member query and missing document setup check", async () => {
   batch.set(db.doc(path), data);
   batch.set(db.doc(path + "/children/b"), { schemaVersion: 1 });
   await assertSucceeds(batch.commit());
+});
+
+test("concurrent invitations and revocations do not overwrite membership", async () => {
+  const first = user("owner");
+  const second = user("owner");
+  await Promise.all([
+    changeMemberEmail(
+      "owner",
+      "second@example.test",
+      "invite",
+      first as unknown as Firestore,
+    ),
+    changeMemberEmail("owner", guest, "remove", second as unknown as Firestore),
+  ]);
+  await assertFails(user("guest").doc(path).get());
+  await assertSucceeds(user("second").doc(path).get());
+  await assertFails(
+    changeMemberEmail(
+      "owner",
+      "other@example.test",
+      "invite",
+      user("second") as unknown as Firestore,
+    ),
+  );
+});
+
+test("an owner removing a child can delete records after closing them to writes", async () => {
+  const ref = user("owner").doc(path + "/children/c");
+  const joined = user("second").doc(path + "/children/c");
+  await assertSucceeds(ref.set({ schemaVersion: 1 }));
+  await assertFails(joined.update({ deleting: true }));
+  const record = ref.collection("activity").doc("before");
+  await assertSucceeds(record.set({ schemaVersion: 1 }));
+  await assertSucceeds(ref.update({ deleting: true }));
+  await assertFails(
+    joined.collection("activity").doc("late").set({ schemaVersion: 1 }),
+  );
+  await assertFails(record.update({ schemaVersion: 1 }));
+  await assertSucceeds(record.delete());
+  await assertSucceeds(ref.delete());
 });

@@ -140,6 +140,7 @@ export function Picture({ name }: { name: string }) {
             "Copper wire": "Wire",
             "Helium balloon": "Helium",
             "Pure gold": "Gold",
+            "Pure copper": "Wire",
             "Pure water": "Water",
             "Pure helium": "Helium",
           } as Record<string, string>

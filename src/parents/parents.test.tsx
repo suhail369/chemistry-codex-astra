@@ -5,9 +5,11 @@ import {
   fireEvent,
   render,
   screen,
+  within,
 } from "@testing-library/react";
 import { afterEach, expect, test, vi } from "vitest";
 import { PinGate } from "./PinGate";
+import { Manage } from "./Manage";
 import { summarise } from "./summary";
 import type { Activity } from "../firebase/progress";
 afterEach(() => {
@@ -79,4 +81,65 @@ test("five misses pause input, correct PIN opens it, inactivity relocks", async 
   expect(screen.getByText("Parent content")).toBeTruthy();
   act(() => vi.advanceTimersByTime(300000));
   expect(screen.queryByText("Parent content")).toBeNull();
+});
+
+test("invited adults can edit profiles while owner controls stay hidden", () => {
+  const child = {
+    id: "child",
+    name: "Asha",
+    icon: "Fox",
+    introSeen: false,
+    readAloud: false,
+  };
+  const family = {
+    id: "family",
+    ownerUid: "owner",
+    memberEmails: [],
+    children: [child],
+  };
+  render(<Manage family={family} owner={false} />);
+  fireEvent.click(screen.getByText("Edit Asha"));
+  expect(
+    within(screen.getByText("Edit Asha").closest("details")!).getByLabelText(
+      "Child’s name",
+    ),
+  ).toBeTruthy();
+  expect(screen.queryByText("Remove Asha")).toBeNull();
+  expect(screen.queryByText("Invite an adult")).toBeNull();
+  expect(screen.queryByText("Change or reset PIN")).toBeNull();
+});
+test("owner must type the exact name and an eleventh child is refused", () => {
+  const children = Array.from({ length: 10 }, (_, i) => ({
+    id: String(i),
+    name: `Player ${i}`,
+    icon: "Fox",
+    introSeen: false,
+    readAloud: false,
+  }));
+  render(
+    <Manage
+      family={{ id: "family", ownerUid: "owner", memberEmails: [], children }}
+      owner
+    />,
+  );
+  fireEvent.click(screen.getByText("Edit Player 0"));
+  fireEvent.click(screen.getByText("Remove Player 0"));
+  const removal = within(
+    screen.getByText("Remove Player 0").closest("details")!,
+  );
+  const remove = removal.getByRole("button", {
+    name: "Remove child and progress",
+  });
+  expect((remove as HTMLButtonElement).disabled).toBe(true);
+  fireEvent.change(removal.getByLabelText("Type the child’s name to confirm"), {
+    target: { value: "Player 0" },
+  });
+  expect((remove as HTMLButtonElement).disabled).toBe(false);
+  fireEvent.click(screen.getByText("Edit Player 0"));
+  const add = within(screen.getByText("Add a child").closest("details")!);
+  fireEvent.change(add.getByLabelText("Child’s name"), {
+    target: { value: "Player 10" },
+  });
+  fireEvent.click(add.getByRole("button", { name: "Save child" }));
+  expect(screen.getByText("A family can have up to 10 children.")).toBeTruthy();
 });

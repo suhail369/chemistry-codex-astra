@@ -133,7 +133,8 @@ export function Players(props: Props) {
   const nav = useNavigate(),
     loc = useLocation();
   const [id, set] = useState("");
-  const child = props.family.children.find((c) => c.id === id);
+  const players = props.family.children.filter((child) => !child.deleting);
+  const child = players.find((c) => c.id === id);
   const parents = !props.demo && loc.pathname === "/parents";
   useEffect(() => {
     if (loc.pathname === "/who") set("");
@@ -159,7 +160,7 @@ export function Players(props: Props) {
           </Link>
         )}
         <WhoIsPlaying
-          players={props.family.children}
+          players={players}
           pick={(id) => {
             set(id);
             nav("/");

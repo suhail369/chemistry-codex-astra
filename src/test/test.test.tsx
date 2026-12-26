@@ -120,3 +120,22 @@ test("replay only misses then retry, never alter cards or reduce best", () => {
     { id: "symbol-1", box: 3, due: "2027-01-05" },
   ]);
 });
+
+test("every pack can generate a test using only elements learned so far", () => {
+  for (let pack = 1; pack <= packNumbers.length; pack++) {
+    const learned = packNumbers.slice(0, pack).flat();
+    for (const random of [() => 0, () => 0.9, Math.random]) {
+      const tasks = buildPackTest(pack, learned, random);
+      expect(
+        tasks
+          .slice(0, 5)
+          .flatMap((task) => ("z" in task ? [task.z] : []))
+          .sort((a, b) => a - b),
+      ).toEqual([...packNumbers[pack - 1]].sort((a, b) => a - b));
+      const sorted = tasks[5];
+      if (sorted.kind !== "sort") throw Error("Expected a sort question");
+      expect(sorted.zs.every((z) => learned.includes(z))).toBe(true);
+      expect(sorted.zs).toHaveLength(4);
+    }
+  }
+});

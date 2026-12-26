@@ -23,14 +23,18 @@ service cloud.firestore {
     function current() { return member(get(ref()).data) && get(ref()).data.schemaVersion == 1; }
     allow read: if member(get(ref()).data);
     allow create: if member(getAfter(ref()).data) && getAfter(ref()).data.schemaVersion == 1 && writable();
-    allow update: if current() && writable() && resource.data.schemaVersion == 1;
+    allow update: if current() && writable() && resource.data.schemaVersion == 1
+      && (owner(get(ref()).data) || !request.resource.data.diff(resource.data).affectedKeys().hasAny(['deleting']));
     allow delete: if current() && owner(get(ref()).data) && resource.data.schemaVersion == 1;
     match /{kind}/{key} {
      function valid() { return current() && kind in ['progress','activity']
       && get(/databases/$(database)/documents/families/$(id)/children/$(child)).data.schemaVersion == 1; }
+     function acceptingProgress() {
+      return get(/databases/$(database)/documents/families/$(id)/children/$(child)).data.get('deleting', false) == false;
+     }
      allow read: if member(get(ref()).data);
-     allow create: if valid() && writable();
-     allow update: if valid() && writable() && resource.data.schemaVersion == 1;
+     allow create: if valid() && acceptingProgress() && writable();
+     allow update: if valid() && acceptingProgress() && writable() && resource.data.schemaVersion == 1;
      allow delete: if valid() && owner(get(ref()).data) && resource.data.schemaVersion == 1;
     }
    }

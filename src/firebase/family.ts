@@ -8,6 +8,8 @@ import {
   getDocFromServer,
   getDocsFromServer,
   addDoc,
+  arrayUnion,
+  arrayRemove,
   updateDoc,
   writeBatch,
   serverTimestamp,
@@ -20,8 +22,9 @@ export interface Child {
   icon: string;
   readAloud: boolean;
   introSeen: boolean;
+  deleting?: boolean;
 }
-type Input = Omit<Child, "id" | "introSeen">;
+type Input = Omit<Child, "id" | "introSeen" | "deleting">;
 export interface Family {
   id: string;
   ownerUid: string;
@@ -68,9 +71,15 @@ export async function checkPin(id: string, pin: string) {
 export async function setPin(id: string, pin: string) {
   await updateDoc(family(id), { pin: await pinHash(pin) });
 }
-export async function setMemberEmails(id: string, emails: string[]) {
-  await updateDoc(family(id), {
-    memberEmails: [...new Set(emails.map((e) => e.trim().toLowerCase()))],
+export function changeMemberEmail(
+  id: string,
+  email: string,
+  action: "invite" | "remove",
+  store = db,
+) {
+  const value = email.trim().toLowerCase();
+  return updateDoc(doc(store, "families", id), {
+    memberEmails: action === "invite" ? arrayUnion(value) : arrayRemove(value),
   });
 }
 export async function canSetup() {
@@ -167,6 +176,7 @@ export function removeChild(id: string, c: string) {
 }
 export async function deleteTree(store: Firestore, id: string, c: string) {
   const ref = doc(store, "families", id, "children", c);
+  await updateDoc(ref, { deleting: true });
   const nested = (
     await Promise.all(
       ["progress", "activity"].map((kind) =>

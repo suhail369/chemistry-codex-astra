@@ -3,7 +3,7 @@ import {
   addChild,
   updateChild,
   removeChild,
-  setMemberEmails,
+  changeMemberEmail,
   setPin,
   type Family,
   type Child,
@@ -78,6 +78,10 @@ function ChildForm({
   const [confirmation, confirm] = useState("");
   async function save(event: FormEvent) {
     event.preventDefault();
+    if (child?.deleting) {
+      setMessage("Removal is in progress.");
+      return;
+    }
     if (!name.trim()) {
       setMessage(people.empty);
       return;
@@ -197,10 +201,14 @@ export function Manage({ family, owner }: { family: Family; owner: boolean }) {
   const [message, setMessage] = useState("");
   const [busy, setBusy] = useState(false);
   const adult = currentAdult();
-  async function update(emails: string[], success: string) {
+  async function update(
+    email: string,
+    action: "invite" | "remove",
+    success: string,
+  ) {
     setBusy(true);
     try {
-      await setMemberEmails(family.id, emails);
+      await changeMemberEmail(family.id, email, action);
       setMessage(success);
     } catch {
       setMessage(failed);
@@ -227,7 +235,8 @@ export function Manage({ family, owner }: { family: Family; owner: boolean }) {
                   .trim()
                   .toLowerCase();
                 void update(
-                  [...family.memberEmails, email],
+                  email,
+                  "invite",
                   "Access added. Ask them to sign in with that Google account.",
                 );
                 form.reset();
@@ -252,12 +261,7 @@ export function Manage({ family, owner }: { family: Family; owner: boolean }) {
                       disabled={busy}
                       className={s.secondary}
                       onClick={() =>
-                        void update(
-                          family.memberEmails.filter(
-                            (value) => value !== email,
-                          ),
-                          "Access removed.",
-                        )
+                        void update(email, "remove", "Access removed.")
                       }
                     >
                       Remove access
