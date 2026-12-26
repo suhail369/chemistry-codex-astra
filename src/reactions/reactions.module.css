@@ -1,0 +1,55 @@
+.totals {
+  border-collapse: collapse;
+  width: 100%;
+  margin-top: 18px;
+  font-variant-numeric: tabular-nums;
+}
+.totals th,
+.totals td {
+  border-bottom: 1px solid #6e9488;
+  padding: 9px 4px;
+  text-align: center;
+}
+.totals th:first-child {
+  text-align: left;
+}
+.equation {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  margin-block: 18px;
+}
+.equation fieldset {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 6px;
+  margin: 0;
+  border: 1px solid #6e9488;
+  border-radius: 10px;
+}
+.equation legend {
+  padding-inline: 4px;
+  font-size: 0.8rem;
+}
+.term {
+  display: grid;
+  justify-items: center;
+  gap: 4px;
+  font-weight: 850;
+}
+.term select {
+  min-width: 50px;
+  min-height: 44px;
+  border: 2px solid var(--ink);
+  border-radius: 8px;
+  color: var(--ink);
+  background: white;
+  font: inherit;
+}
+
+.preview {
+  font-weight: 900;
+  font-variant-numeric: tabular-nums;
+}

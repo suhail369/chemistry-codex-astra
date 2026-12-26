@@ -212,6 +212,52 @@ for (const width of [1280, 390])
     await expect(
       page.getByRole("heading", { name: "All three formulas matched!" }),
     ).toBeVisible();
+    await page.getByRole("link", { name: /Back to Element Town/ }).click();
+    const openReactions = () =>
+      page.getByRole("link", { name: "Reactions", exact: true }).click();
+    const coefficient = (formula: string, count: string) =>
+      page
+        .getByRole("combobox", {
+          name: `Coefficient for ${formula}`,
+          exact: true,
+        })
+        .selectOption(count);
+    await openReactions();
+    await accessible(page);
+    await exact(page, "Check the equation").click();
+    await expect(page.getByText(/Check Oxygen/)).toBeVisible();
+    await coefficient("H₂", "6");
+    await coefficient("O₂", "3");
+    await coefficient("H₂O", "6");
+    await exact(page, "Check the equation").click();
+    await expect(page.getByText(/Divide each coefficient by 3/)).toBeVisible();
+    await coefficient("H₂", "2");
+    await coefficient("O₂", "1");
+    await coefficient("H₂O", "2");
+    await exact(page, "Check the equation").click();
+    await expect(
+      page.getByText("Progress saved", { exact: true }),
+    ).toBeVisible();
+    await page.reload();
+    await exact(page, "Asha").click();
+    await openReactions();
+    await expect(
+      page.getByRole("heading", { name: "Ammonia forms" }),
+    ).toBeVisible();
+    await coefficient("H₂", "3");
+    await coefficient("NH₃", "2");
+    await exact(page, "Check the equation").click();
+    await exact(page, "Next reaction →").click();
+    await coefficient("H₂O₂", "2");
+    await coefficient("H₂O", "2");
+    await exact(page, "Check the equation").click();
+    await expect(
+      page.getByText("Progress saved", { exact: true }),
+    ).toBeVisible();
+    await exact(page, "Finish challenge").click();
+    await expect(
+      page.getByRole("heading", { name: "All three reactions balanced!" }),
+    ).toBeVisible();
     await exact(page, "Asha").click();
     await exact(page, "Ravi").click();
     await openStates();
@@ -236,6 +282,12 @@ for (const width of [1280, 390])
     await expect(
       second.getByText("Lab started", { exact: true }),
     ).toBeVisible();
+    const reactions = (panel: typeof first) =>
+      panel
+        .locator("dl > div")
+        .filter({ has: page.getByText("Reactions", { exact: true }) });
+    await expect(reactions(first)).toContainText("3/3 complete");
+    await expect(reactions(second)).toContainText("0/3 complete");
     const bonds = (panel: typeof first) =>
       panel.locator("dl > div").filter({ hasText: "Bonds and formulas" });
     await expect(bonds(first)).toContainText("3/3 complete");

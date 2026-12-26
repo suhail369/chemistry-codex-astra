@@ -1,3 +1,4 @@
+import { reactions } from "../reactions/model";
 import { builds } from "../atoms/model";
 import { examples } from "../mixtures/model";
 import { formulaTasks } from "../bonds/BondsLab";
@@ -37,6 +38,7 @@ const lessons = [
     total: examples.length,
   },
   { id: "bonds", title: "Bonds and formulas", total: formulaTasks.length },
+  { id: "reactions", title: "Reactions", total: reactions.length },
 ] as const;
 
 function LessonProgress({

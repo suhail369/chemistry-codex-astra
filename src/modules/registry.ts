@@ -19,6 +19,6 @@ export const modules: Module[] = phases.map((title, i) => ({
   ][i],
   order: i + 1,
   title,
-  path: ["/table", "/states", "/atoms", "/mixtures", "/bonds"][i],
-  status: i < 5 ? "open" : "later",
+  path: ["/table", "/states", "/atoms", "/mixtures", "/bonds", "/reactions"][i],
+  status: i < 6 ? "open" : "later",
 }));
