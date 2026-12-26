@@ -3,16 +3,17 @@ import { afterEach, expect, test, vi } from "vitest";
 import { render, screen, cleanup, fireEvent } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
 import { Setup } from "./Setup";
-import { Welcome, Players } from "./Welcome";
+import { Welcome } from "./Welcome";
 import { useChild } from "./ChildContext";
 import { watchProgress } from "../firebase/progress";
-import { createFamily } from "../firebase/family";
+import { createFamily, watchMyFamily } from "../firebase/family";
 vi.mock("../firebase/family", () => ({
   createFamily: vi.fn(),
   canSetup: async () => false,
-  watchMyFamily: (cb: Function) => {
+  watchMyFamily: vi.fn((cb: Function) => {
     cb(null);
-  },
+    return () => {};
+  }),
 }));
 vi.mock("../firebase/app", () => ({
   watchUser: (cb: Function) => {
@@ -77,13 +78,19 @@ test("invited adult goes straight to profiles, switching isolates progress", asy
       introSeen: false,
     })),
   };
+  vi.mocked(watchMyFamily).mockImplementationOnce((cb) => {
+    cb(family);
+    return () => {};
+  });
   render(
-    <MemoryRouter initialEntries={["/who"]}>
-      <Players family={family}>
+    <MemoryRouter initialEntries={["/welcome"]}>
+      <Welcome>
         <Game />
-      </Players>
+      </Welcome>
     </MemoryRouter>,
   );
+  expect(await screen.findByText("Who is playing?")).toBeTruthy();
+  expect(screen.queryByText("Create family")).toBeNull();
   click("Asha");
   expect(await screen.findByText("Playing as Asha")).toBeTruthy();
   expect(vi.mocked(watchProgress).mock.calls.map((c) => c[1])).toEqual([

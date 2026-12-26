@@ -5,8 +5,13 @@ import { MemoryRouter, Routes, Route } from "react-router-dom";
 import { PeriodicTable, tileStatus, TableScreen } from "./PeriodicTable";
 import { ElementCard } from "./ElementCard";
 import { newCard } from "../review/schedule";
+const changePlayer = vi.fn();
 vi.mock("../people/ChildContext", () => ({
-  useChild: () => ({ progress: { cards: [] } }),
+  useChild: () => ({
+    child: { name: "Asha", icon: "Fox" },
+    switchChild: changePlayer,
+    progress: { cards: [] },
+  }),
 }));
 afterEach(cleanup);
 test("118 buttons, highlight, keyboard gaps and accessible names", () => {
@@ -70,4 +75,9 @@ test("two learned or locked cards light up tiles", () => {
       { ...b, box: 5 },
     ]),
   ).toBe("locked");
+});
+test("switch player from an open card", () => {
+  render(<ElementCard z={11} onClose={() => {}} />);
+  fireEvent.click(screen.getByRole("button", { name: "Asha" }));
+  expect(changePlayer).toHaveBeenCalledOnce();
 });

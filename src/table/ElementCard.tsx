@@ -1,3 +1,6 @@
+import { useChild } from "../people/ChildContext";
+import { Avatar } from "../people/Avatar";
+import people from "../people/people.module.css";
 import { useEffect, useRef, useState } from "react";
 import { byZ, families } from "../data/elements";
 import { table as t } from "../strings/en";
@@ -16,6 +19,7 @@ export function ElementCard({
   onClose: () => void;
 }) {
   const e = byZ(z);
+  const { child, switchChild } = useChild();
   const [more, set] = useState(false);
   const node = useRef<HTMLDivElement>(null);
   useEffect(() => {
@@ -58,18 +62,24 @@ export function ElementCard({
           }
         }}
       >
-        <button aria-label={t.close} className={s.close} onClick={onClose}>
-          <svg
-            width="24"
-            height="24"
-            viewBox="0 0 24 24"
-            stroke="currentColor"
-            strokeWidth="3"
-            strokeLinecap="round"
-          >
-            <path d="M5 5L19 19M5 19L19 5" />
-          </svg>
-        </button>
+        <div className={s.actions}>
+          <button aria-label={t.close} className={s.close} onClick={onClose}>
+            <svg
+              width="24"
+              height="24"
+              viewBox="0 0 24 24"
+              stroke="currentColor"
+              strokeWidth="3"
+              strokeLinecap="round"
+            >
+              <path d="M5 5L19 19M5 19L19 5" />
+            </svg>
+          </button>
+          <button className={people.profile} onClick={switchChild}>
+            <Avatar icon={child.icon} />
+            <span>{child.name}</span>
+          </button>
+        </div>
         <div className={s.hero}>
           <div>
             <span>{e.z}</span>

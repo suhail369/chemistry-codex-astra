@@ -264,10 +264,21 @@ dd small {
     opacity: 0;
   }
 }
+.actions {
+  display: flex;
+  flex-direction: row-reverse;
+  justify-content: space-between;
+  align-items: center;
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  padding: 12px 14px 6px;
+  background: var(--tint);
+}
+.actions button span {
+  max-width: min(48vw, 260px);
+}
 .close {
-  position: absolute;
-  right: 14px;
-  top: 14px;
   border: 2px solid;
   background: white;
   border-radius: 100%;
@@ -279,7 +290,7 @@ dd small {
   border-bottom: 2px solid;
   justify-content: center;
   gap: 5%;
-  padding: 24px 28px 14px;
+  padding: 0 28px 12px;
 }
 .hero > div {
   position: relative;
@@ -389,7 +400,7 @@ dd small {
     padding: 18px;
   }
   .hero {
-    padding: 36px 15px 15px;
+    padding: 0 15px 12px;
   }
   .details dd {
     font-size: 20px;

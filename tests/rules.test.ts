@@ -27,6 +27,7 @@ beforeAll(async () => {
     projectId: "demo-rules",
     firestore: { rules: readFileSync("firestore.rules", "utf8") },
   });
+  await env.clearFirestore();
   await env.withSecurityRulesDisabled(async (c) => {
     await c
       .firestore()

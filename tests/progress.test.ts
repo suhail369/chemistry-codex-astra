@@ -31,15 +31,14 @@ beforeAll(async () => {
     projectId: "demo-progress",
     firestore: { rules: readFileSync("firestore.rules", "utf8") },
   });
+  await env.clearFirestore();
   await env.withSecurityRulesDisabled(async (c) => {
     const db = c.firestore();
-    await db
-      .doc("families/o")
-      .set({
-        schemaVersion: 1,
-        ownerUid: "o",
-        memberEmails: ["o@example.test"],
-      });
+    await db.doc("families/o").set({
+      schemaVersion: 1,
+      ownerUid: "o",
+      memberEmails: ["o@example.test"],
+    });
     for (const id of ["a", "b"])
       await db.doc(root + id).set({ schemaVersion: 1 });
   });
@@ -79,6 +78,31 @@ test("two clients save individual cards, including offline finish", async () => 
   expect(
     events.docs.every((d) => d.data().finished && d.data().correct === 1),
   ).toBe(true);
+});
+test("Asha's answers leave Ravi's activity and progress unchanged", async () => {
+  const asha = "a",
+    ravi = "b";
+  async function sibling() {
+    return [
+      (await getDocFromServer(doc(a, root + ravi + "/progress/table"))).data(),
+      (await getDocs(collection(a, root + ravi + "/activity"))).docs.map((d) =>
+        d.data(),
+      ),
+    ];
+  }
+  const before = await sibling();
+  const r = recorder(a, "o", asha, meta);
+  r.save({
+    correct: false,
+    missed: [1],
+    cards: [{ id: "symbol-1", box: 1, due: "2027-01-02" }],
+  });
+  r.finish();
+  await waitForPendingWrites(a);
+  expect(
+    (await getDocFromServer(doc(a, path))).data()!.cards["symbol-1"].box,
+  ).toBe(1);
+  expect(await sibling()).toEqual(before);
 });
 test("future versions cannot be decoded or updated", async () => {
   expect(() => decode({ schemaVersion: 2 })).toThrow(
