@@ -1,6 +1,6 @@
 import { useContext, useEffect } from "react";
 import { ChildContext } from "../people/ChildContext";
-import { canSpeak, silence, speak } from "./speech";
+import { useSpeechAvailable, silence, speak } from "./speech";
 import { game as g } from "../strings/en";
 import s from "../activities/game.module.css";
 export function Speaker({
@@ -10,14 +10,15 @@ export function Speaker({
   text: string;
   auto?: boolean;
 }) {
+  const available = useSpeechAvailable();
   const read = useContext(ChildContext)?.child.readAloud;
   useEffect(() => {
-    if (auto && read) speak(text);
+    if (auto && read && available) speak(text);
     return () => {
       if (auto) silence();
     };
-  }, [text, read, auto]);
-  if (!canSpeak()) return null;
+  }, [text, read, auto, available]);
+  if (!available) return null;
   return (
     <button
       className={s.speaker}

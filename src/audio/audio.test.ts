@@ -29,3 +29,8 @@ test("muting does not prevent manual speech, Indian English preferred", () => {
   speak("Calcium");
   expect(say.mock.calls[0][0].voice.lang).toBe("en-IN");
 });
+test("a browser without voices does not offer a silent button", () => {
+  vi.stubGlobal("SpeechSynthesisUtterance", class {});
+  vi.stubGlobal("speechSynthesis", { getVoices: () => [] });
+  expect(canSpeak()).toBe(false);
+});

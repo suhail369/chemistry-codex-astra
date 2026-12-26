@@ -1,3 +1,4 @@
+import { entryFor } from "../data/core";
 import { useState } from "react";
 import { byZ } from "../data/elements";
 import { tint, title } from "../table/PeriodicTable";
@@ -68,7 +69,11 @@ export function Sort({ task, attempt }: Round<"sort">) {
           attempt(
             wrong,
             wrong
-              .map((z) => byZ(z).name + " → " + title(byZ(z).family))
+              .map((z) =>
+                [byZ(z).name + " → " + title(byZ(z).family), entryFor(z)?.hook]
+                  .filter(Boolean)
+                  .join(". "),
+              )
               .join(" · "),
           );
         }}

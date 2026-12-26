@@ -91,3 +91,77 @@ for (const keyboard of [true, false])
       [20],
     );
   });
+test("narrate the choices in order, then give only the missed clue", async () => {
+  const read = vi.fn();
+  vi.stubGlobal(
+    "SpeechSynthesisUtterance",
+    class {
+      constructor(public text: string) {}
+    },
+  );
+  vi.stubGlobal("speechSynthesis", {
+    getVoices: () => [{ lang: "en-IN" }],
+    speak: read,
+    cancel: vi.fn(),
+  });
+  try {
+    const user = userEvent.setup();
+    render(
+      <ActivityView
+        task={{
+          kind: "sort",
+          zs: [1, 6, 7, 20],
+          families: ["nonmetal", "alkaline earth metal"],
+        }}
+        onDone={vi.fn()}
+      />,
+    );
+    const tap = async (name: string) =>
+      user.click(screen.getByRole("button", { name }));
+    await tap("Read aloud");
+    expect(read.mock.calls[0][0].text).toMatch(
+      /Hydrogen.*Carbon.*Nitrogen.*Calcium.*nonmetal.*alkaline earth metal/i,
+    );
+    for (const n of ["H Hydrogen", "C Carbon", "N Nitrogen", "Ca Calcium"]) {
+      await tap(n);
+      await tap("Nonmetal");
+    }
+    await tap("Check");
+    expect(screen.getByRole("status").textContent).toContain("canine teeth");
+    await tap("Read aloud");
+    expect(read.mock.calls.at(-1)?.[0].text).toContain("canine teeth");
+    expect(read.mock.calls.at(-1)?.[0].text).not.toContain("hydro");
+  } finally {
+    vi.unstubAllGlobals();
+  }
+});
+test("a delayed English voice enables the speaker", async () => {
+  const engine = new EventTarget();
+  let voices: { lang: string }[] = [];
+  vi.stubGlobal("SpeechSynthesisUtterance", class {});
+  vi.stubGlobal(
+    "speechSynthesis",
+    Object.assign(engine, { getVoices: () => voices, cancel: vi.fn() }),
+  );
+  try {
+    render(
+      <ActivityView
+        task={{
+          kind: "find",
+          z: 1,
+          answer: "Water",
+          options: ["Gold", "Wire", "Water"],
+        }}
+        onDone={vi.fn()}
+      />,
+    );
+    expect(screen.queryByRole("button", { name: "Read aloud" })).toBeNull();
+    voices = [{ lang: "en-IN" }];
+    engine.dispatchEvent(new Event("voiceschanged"));
+    expect(
+      await screen.findByRole("button", { name: "Read aloud" }),
+    ).toBeTruthy();
+  } finally {
+    vi.unstubAllGlobals();
+  }
+});

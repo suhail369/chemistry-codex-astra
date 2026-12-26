@@ -1,5 +1,41 @@
 import type { ReactNode } from "react";
 const art: Record<string, ReactNode> = {
+  Letters: (
+    <g transform="rotate(-8 60 60)">
+      <rect x="7" y="17" width="64" height="82" rx="12" fill="#ffda60" />
+      <rect x="69" y="36" width="48" height="63" rx="9" fill="#9cdcf9" />
+      <path
+        d="M52 42C17 18 17 91 52 70M102 58V81M102 65C82 38 72 97 102 74"
+        strokeWidth="7"
+      />
+    </g>
+  ),
+  Street: (
+    <>
+      {[4, 42, 80].map((x) => (
+        <g key={x}>
+          {[4, 42, 80].map((y) => (
+            <rect
+              key={y}
+              x={x}
+              y={y}
+              width="32"
+              height="32"
+              rx="6"
+              fill={x === 42 ? "#74ddb4" : "white"}
+            />
+          ))}
+        </g>
+      ))}
+    </>
+  ),
+  Calendar: (
+    <>
+      <rect x="10" y="20" width="100" height="88" rx="12" fill="white" />
+      <path d="M10 45V28Q10 20 20 20H100Q110 20 110 28V45Z" fill="#ff9780" />
+      <path d="M34 9V31M86 9V31M38 73L54 88 84 58" strokeWidth="7" />
+    </>
+  ),
   Water: (
     <>
       <path

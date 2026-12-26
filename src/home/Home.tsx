@@ -10,7 +10,7 @@ import { townTestOpen } from "../test/buildTest";
 import { packEntries, packNumbers } from "../data/core";
 import type { Progress } from "../firebase/progress";
 import { Speaker } from "../audio/Speaker";
-import { canSpeak } from "../audio/speech";
+import { useSpeechAvailable } from "../audio/speech";
 import { Picture } from "../activities/Picture";
 import a from "../activities/game.module.css";
 import s from "./home.module.css";
@@ -45,6 +45,7 @@ export function nextStop({ packs, cards }: Progress, day: string) {
   return "/table";
 }
 export function Home() {
+  const available = useSpeechAvailable();
   const { progress, child, setRead } = useChild();
   const [day, change] = useState(today);
   useEffect(() => {
@@ -126,7 +127,7 @@ export function Home() {
             {t.retake}
           </Link>
         )}
-        {canSpeak() && (
+        {available && (
           <button
             role="switch"
             className={s.tool}
@@ -143,7 +144,7 @@ export function Home() {
         <div>
           {t.method.map((text, i) => (
             <div key={text}>
-              <Picture name={["Pencil", "Water", "Bones", "Air"][i]} />
+              <Picture name={["Pencil", "Letters", "Street", "Calendar"][i]} />
               {text}
             </div>
           ))}

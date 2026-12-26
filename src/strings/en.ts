@@ -75,6 +75,10 @@ export const table = {
 };
 export const game = {
   listen: "Read aloud",
+  capital: "Capital",
+  lower: "Small",
+  chooseFamily: "Choose the family",
+  chooseHouse: "Choose the house number.",
   check: "Check",
   big: "Big slot",
   small: "Small slot",

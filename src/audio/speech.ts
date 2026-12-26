@@ -1,8 +1,18 @@
+import { useSyncExternalStore } from "react";
+function voicesChanged(update: () => void) {
+  const engine = window.speechSynthesis;
+  engine?.addEventListener?.("voiceschanged", update);
+  return () => engine?.removeEventListener?.("voiceschanged", update);
+}
+export function useSpeechAvailable() {
+  return useSyncExternalStore(voicesChanged, canSpeak);
+}
 export function canSpeak() {
   return (
     typeof window !== "undefined" &&
     !!window.speechSynthesis &&
-    typeof SpeechSynthesisUtterance !== "undefined"
+    typeof SpeechSynthesisUtterance !== "undefined" &&
+    window.speechSynthesis.getVoices().some((v) => /^en(-|_|$)/i.test(v.lang))
   );
 }
 export function silence() {
