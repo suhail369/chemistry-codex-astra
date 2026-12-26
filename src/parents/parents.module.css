@@ -1,0 +1,144 @@
+.page {
+  width: min(92%, 960px);
+  margin: 24px auto 64px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 20px;
+}
+.page h1 {
+  font-size: clamp(32px, 5vw, 52px);
+}
+.card {
+  background: white;
+  border: 2px solid var(--ink);
+  border-radius: 24px;
+  padding: clamp(16px, 4vw, 32px);
+  box-shadow: 0 4px var(--ink);
+  overflow-wrap: anywhere;
+}
+.card h2 {
+  font-size: clamp(26px, 4vw, 38px);
+}
+.child {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.child svg {
+  width: 56px;
+  flex: none;
+}
+.metrics {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 190px), 1fr));
+  gap: 12px;
+}
+.metrics div {
+  background: #e1f5ed;
+  border-radius: 14px;
+  padding: 12px;
+}
+.metrics dt {
+  font-weight: 800;
+}
+.metrics dd {
+  margin: 4px 0 0;
+}
+.activity {
+  padding: 0;
+  list-style: none;
+}
+.activity li {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 10px 0;
+  border-bottom: 1px solid #dbe2e8;
+}
+.card form {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: 12px;
+  margin-top: 12px;
+}
+.card label {
+  display: grid;
+  gap: 4px;
+  width: min(100%, 290px);
+}
+.card input:not([type="checkbox"]) {
+  min-width: 0;
+  width: 100%;
+  min-height: 44px;
+  border: 1px solid;
+  border-radius: 9px;
+  padding: 6px 11px;
+  background: #fffaf0;
+}
+.card .inline {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+}
+.card input[type="checkbox"] {
+  width: 20px;
+  height: 20px;
+}
+.card fieldset {
+  border: 0;
+  padding: 0;
+  margin: 0;
+  min-width: 0;
+  width: 100%;
+}
+.icons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.icons button {
+  width: 56px;
+  border: 2px solid transparent;
+  border-radius: 100%;
+  padding: 3px;
+}
+.icons button[aria-pressed="true"] {
+  border-color: var(--ink);
+  background: #ffda60;
+}
+.card details {
+  margin-top: 12px;
+  border-top: 1px solid #dbe2e8;
+  padding-top: 8px;
+}
+.card summary {
+  min-height: 44px;
+  padding: 8px 0;
+  cursor: pointer;
+  font-weight: 800;
+}
+.primary,
+.secondary,
+.back {
+  justify-self: start;
+  padding: 7px 14px;
+  border: 2px solid;
+  border-radius: 13px;
+  font-weight: 800;
+  background: white;
+  color: var(--ink);
+}
+.primary {
+  background: #ffda60;
+}
+.back {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  text-decoration: none;
+}
+.page button:disabled {
+  opacity: 0.5;
+}

@@ -14,6 +14,7 @@ import {
   onSnapshot,
   orderBy,
   query,
+  where,
   limit,
   writeBatch,
   type Firestore,
@@ -91,14 +92,15 @@ export function watchProgress(
 export function watchActivity(
   f: string,
   c: string,
-  n: number,
+  range: number | string,
   cb: (a: Activity[]) => void,
 ) {
   return onSnapshot(
     query(
       collection(db, root(f, c), "activity"),
-      orderBy("at", "desc"),
-      limit(n),
+      ...(typeof range === "number"
+        ? [orderBy("at", "desc"), limit(range)]
+        : [where("day", ">=", range)]),
     ),
     (s) => {
       try {

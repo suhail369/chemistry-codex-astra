@@ -1,3 +1,4 @@
+import { Parents } from "../parents/Parents";
 import { readDemo, watchDemo } from "./demo";
 import { silence } from "../audio/speech";
 import { unlock, play } from "../audio/sounds";
@@ -133,16 +134,30 @@ export function Players(props: Props) {
     loc = useLocation();
   const [id, set] = useState("");
   const child = props.family.children.find((c) => c.id === id);
+  const parents = !props.demo && loc.pathname === "/parents";
   useEffect(() => {
     if (loc.pathname === "/who") set("");
   }, [loc.pathname]);
   useEffect(() => {
-    if (!child && loc.pathname !== "/who") nav("/who", { replace: true });
-  }, [child, loc.pathname, nav]);
+    if (!child && loc.pathname !== "/who" && !parents)
+      nav("/who", { replace: true });
+  }, [child, loc.pathname, nav, parents]);
+  if (parents)
+    return (
+      <>
+        <Bar />
+        <Parents key={props.family.id} family={props.family} />
+      </>
+    );
   if (!child || loc.pathname === "/who")
     return (
       <div className={s.scene}>
         <Bar />
+        {!props.demo && (
+          <Link className={s.parentsLink} to="/parents">
+            Parents
+          </Link>
+        )}
         <WhoIsPlaying
           players={props.family.children}
           pick={(id) => {

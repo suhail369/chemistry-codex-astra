@@ -6,6 +6,7 @@ import {
   signInWithPopup,
   GoogleAuthProvider,
   signOut,
+  reauthenticateWithPopup,
 } from "firebase/auth";
 import {
   initializeFirestore,
@@ -41,6 +42,14 @@ if (import.meta.env.DEV) {
   connectFirestoreEmulator(db, "127.0.0.1", 8080);
 }
 export const login = () => signInWithPopup(auth, new GoogleAuthProvider());
+export const currentAdult = () => ({
+  uid: auth.currentUser?.uid,
+  email: auth.currentUser?.email?.toLowerCase(),
+});
+export async function confirmAdult() {
+  if (!auth.currentUser) throw Error("Sign in again");
+  await reauthenticateWithPopup(auth.currentUser, new GoogleAuthProvider());
+}
 export const logout = () => signOut(auth);
 export const watchUser = (cb: (id: string | null) => void) =>
   onAuthStateChanged(auth, (u) => cb(u?.uid ?? null));
