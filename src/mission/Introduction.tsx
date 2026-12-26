@@ -100,7 +100,8 @@ export function Introduction({ done }: { done: () => void }) {
         <>
           <p>{t.guide}</p>
           <button className={a.primary} onClick={done}>
-            {g.next} →
+            {g.next}
+            <span aria-hidden="true"> →</span>
           </button>
         </>
       )}

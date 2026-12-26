@@ -123,3 +123,12 @@
 .atoms button:disabled {
   opacity: 0.2;
 }
+.celebrate {
+  width: min(100%, 670px);
+  animation: glow 1s ease-out;
+}
+@keyframes glow {
+  50% {
+    filter: drop-shadow(0 0 26px #ffca43);
+  }
+}

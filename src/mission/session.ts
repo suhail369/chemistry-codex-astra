@@ -3,6 +3,7 @@ import { useChild } from "../people/ChildContext";
 import {
   startActivity,
   type Activity,
+  type Attempt,
   type PackState,
 } from "../firebase/progress";
 import { demoRecorder } from "../people/demo";
@@ -21,17 +22,23 @@ export function useRecorder(
   type: Activity["type"],
   total: number,
   pack: number | null,
+  resume?: Attempt | null,
 ) {
   const { demo, child, family } = useChild();
   const [record] = useState(() =>
     demo
       ? demoRecorder(child.id)
-      : startActivity(family.id, child.id, {
-          type,
-          total,
-          pack,
-          moduleId: "periodic-table",
-        }),
+      : startActivity(
+          family.id,
+          child.id,
+          {
+            type,
+            total,
+            pack,
+            moduleId: "periodic-table",
+          },
+          resume,
+        ),
   );
   useEffect(() => () => record.dispose?.(), [record]);
   return record;

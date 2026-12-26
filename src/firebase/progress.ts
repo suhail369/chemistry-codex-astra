@@ -1,3 +1,13 @@
+import type { Task } from "../activities/types";
+export interface Attempt {
+  tasks: Task[];
+  index: number;
+  correct: number;
+  missed: number[];
+  eventId: string;
+  seconds: number;
+  started: number;
+}
 import {
   doc,
   collection,
@@ -14,6 +24,7 @@ import type { Card } from "../review/schedule";
 import { localDay } from "../review/day";
 import { db, report, check } from "./app";
 export interface PackState {
+  attempt?: Attempt | null;
   startedOn: string;
   learned: boolean;
   bestScore: number;
@@ -39,6 +50,7 @@ export interface Activity {
 }
 type Meta = Pick<Activity, "moduleId" | "type" | "pack" | "total">;
 export interface ActivityRecorder {
+  eventId?: string;
   save(change: {
     correct?: boolean;
     missed: number[];
@@ -104,20 +116,27 @@ export function watchActivity(
     report,
   );
 }
-export function startActivity(f: string, c: string, a: Meta) {
-  return recorder(db, f, c, a);
+export function startActivity(
+  f: string,
+  c: string,
+  a: Meta,
+  resume?: Attempt | null,
+) {
+  return recorder(db, f, c, a, resume);
 }
 export function recorder(
   store: Firestore,
   f: string,
   c: string,
   a: Meta,
+  resume?: Attempt | null,
 ): ActivityRecorder {
   const path = root(f, c);
-  const event = doc(collection(store, path, "activity"));
+  const events = collection(store, path, "activity");
+  const event = resume?.eventId ? doc(events, resume.eventId) : doc(events);
   const progress = doc(store, path, "progress", a.moduleId);
   const page = globalThis.document;
-  let elapsed = 0,
+  let elapsed = (resume?.seconds ?? 0) * 1000,
     start = performance.now(),
     visible = !page?.hidden;
   function tick() {
@@ -130,10 +149,10 @@ export function recorder(
   const data = {
     ...a,
     schemaVersion: 1,
-    at: Timestamp.now(),
-    day: localDay(new Date()),
-    correct: 0,
-    missed: [] as number[],
+    at: Timestamp.fromMillis(resume?.started ?? Date.now()),
+    day: localDay(new Date(resume?.started ?? Date.now())),
+    correct: resume?.correct ?? 0,
+    missed: [...(resume?.missed ?? [])],
     seconds: 0,
     finished: false,
   };
@@ -150,7 +169,12 @@ export function recorder(
         patch.cards = Object.fromEntries(
           change.cards.map(({ id, ...card }) => [id, card]),
         );
-      if (change.pack) patch.packs = { [change.pack.key]: change.pack.state };
+      if (change.pack) {
+        const state = { ...change.pack.state };
+        if (state.attempt)
+          state.attempt = { ...state.attempt, seconds: data.seconds };
+        patch.packs = { [change.pack.key]: state };
+      }
       if (patch.cards || patch.packs)
         batch.set(progress, patch, { merge: true });
     } else {
@@ -161,6 +185,7 @@ export function recorder(
     void batch.commit().catch(report);
   }
   return {
+    eventId: event.id,
     save: persist,
     finish: () => persist(),
     dispose: () => page?.removeEventListener("visibilitychange", tick),

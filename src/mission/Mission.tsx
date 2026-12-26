@@ -8,7 +8,8 @@ import { packEntries, type CoreEntry, PACK_TITLES } from "../data/core";
 import { byZ } from "../data/elements";
 import { ActivityView } from "../activities/registry";
 import { makeTiles } from "../activities/Build";
-import { shuffle, type Task } from "../activities/types";
+import { findTask } from "../test/buildTest";
+import { type Task } from "../activities/types";
 import { Picture } from "../activities/Picture";
 import { Speaker } from "../audio/Speaker";
 import { play } from "../audio/sounds";
@@ -25,14 +26,6 @@ export function missionCards(entries: CoreEntry[], cards: Card[], day: string) {
       newCard(`family-${z}`, day),
     ])
     .filter((c) => !cards.some((old) => c.id === old.id));
-}
-export function findTask(entry: CoreEntry, random = Math.random): Task {
-  return {
-    kind: "find",
-    z: entry.z,
-    answer: entry.picture,
-    options: shuffle([entry.picture, ...entry.decoys], random),
-  };
 }
 export function Meet({ entry, next }: { entry: CoreEntry; next: () => void }) {
   const e = byZ(entry.z);
@@ -66,7 +59,8 @@ export function Meet({ entry, next }: { entry: CoreEntry; next: () => void }) {
         {entry.hook}
       </div>
       <button className={a.primary} onClick={next}>
-        {g.next} →
+        {g.next}
+        <span aria-hidden="true"> →</span>
       </button>
     </div>
   );

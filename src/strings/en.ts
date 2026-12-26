@@ -129,3 +129,14 @@ export const lesson = {
   light: "Street lights on!",
   guide: "A street runs up and down.",
 };
+export const quiz = {
+  title: "Show what you know",
+  town: "Big Town Test",
+  pass: "Got it!",
+  again: "Nearly! Let’s practise these.",
+  practise: "Practise",
+  revisit: "Try again",
+  passed: "Got it today",
+  progress: (i: number, n: number) => i + " of " + n,
+  tip: "Come back tomorrow for a quick review.",
+};
