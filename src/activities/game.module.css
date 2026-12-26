@@ -1,0 +1,275 @@
+.game,
+.panel {
+  width: min(100%, 1200px);
+  text-align: center;
+  margin: 0 auto;
+  display: grid;
+  justify-items: center;
+  gap: 24px;
+  animation: arrive 0.23s ease-out;
+}
+@keyframes arrive {
+  from {
+    opacity: 0.3;
+    transform: translateY(8px);
+  }
+}
+.game > * {
+  min-width: 0;
+}
+.game p,
+.panel p {
+  margin: 0;
+}
+.game button,
+.panel button,
+.speaker {
+  min-height: 56px;
+  min-width: 56px;
+}
+.game h1,
+.panel h1 {
+  font-size: clamp(30px, 4vw, 48px);
+}
+.row,
+.prompt,
+.tray,
+.houses {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+.prompt {
+  flex-wrap: nowrap;
+}
+.speaker,
+.primary,
+.choice,
+.slot,
+.letter,
+.houses button,
+.sortTile,
+.familyGrid button,
+.map button,
+.secondary {
+  border-radius: 20px;
+  border: 2px solid var(--ink);
+  box-shadow: 0 4px var(--ink);
+  background: var(--tint, white);
+  font-weight: 850;
+  padding: 10px 16px;
+  transition:
+    background 0.2s,
+    box-shadow 0.2s;
+}
+.speaker {
+  border-radius: 100%;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  flex: none;
+}
+.primary,
+.secondary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--ink);
+  text-decoration: none;
+  min-height: 58px;
+  min-width: 56px;
+  padding: 13px 32px;
+  font-size: 22px;
+}
+.primary {
+  background: #ffda60;
+}
+.primary:hover,
+.secondary:hover,
+.speaker:hover {
+  background: #ffed9a;
+}
+.game button:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+.choices,
+.familyGrid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 18px;
+  width: min(100%, 730px);
+}
+.choice,
+.sortTile,
+.houses button,
+.familyGrid button {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  padding: 24px 10px;
+}
+.choice {
+  min-height: 150px;
+  background: var(--tint, #fff);
+  font-size: clamp(20px, 2vw, 26px);
+}
+.choice:nth-child(1) {
+  --tint: #daefff;
+}
+.choice:nth-child(2) {
+  --tint: #ffebba;
+}
+.choice:nth-child(3) {
+  --tint: #d0f3df;
+}
+.choice svg,
+.familyGrid svg {
+  width: min(100%, 128px);
+}
+.choice strong {
+  font: 550 55px var(--display);
+}
+.choice:hover,
+.familyGrid button:hover,
+.houses button:hover,
+.letter:hover,
+.sortTile:hover {
+  box-shadow: 0 6px var(--ink);
+  translate: 0 -2px;
+}
+.feedback {
+  background: #ffebba;
+  padding: 12px 22px;
+  border-radius: 16px;
+  max-width: 640px;
+}
+.game button[data-hint="true"],
+.game button[aria-pressed="true"] {
+  outline: 4px solid #116f63;
+  outline-offset: 3px;
+  background: #bef5d7;
+}
+.game .slot {
+  width: 110px;
+  height: 116px;
+  border: 3px dashed var(--ink);
+  font: 550 60px var(--display);
+  box-shadow: none;
+}
+.slot span {
+  color: #627890;
+}
+.game .slot + button {
+  width: 84px;
+  height: 92px;
+  align-self: flex-end;
+}
+.letter,
+.sortTile {
+  position: relative;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.game .letter {
+  font: 550 36px var(--display);
+  min-width: 72px;
+  background: #d6eaff;
+}
+.tray {
+  gap: 12px;
+}
+.sortTile {
+  padding: 12px;
+  font-size: 20px;
+  min-width: 128px;
+}
+.sortTile strong {
+  font: 550 32px var(--display);
+}
+.houses {
+  width: min(100%, 540px);
+  flex-wrap: nowrap;
+}
+.houses button {
+  flex: 1;
+  align-self: stretch;
+  justify-content: flex-start;
+}
+.houses span {
+  background: white;
+  border-radius: 12px;
+  width: 100%;
+  padding: 6px;
+}
+.familyGrid {
+  width: 100%;
+  grid-template-columns: repeat(auto-fit, minmax(154px, 1fr));
+}
+.familyGrid button {
+  padding: 10px;
+  gap: 6px;
+  font-size: 20px;
+}
+.familyGrid svg {
+  width: 80px;
+}
+.mapScroll {
+  width: 100%;
+  overflow: auto;
+  padding: 10px;
+}
+.map {
+  display: grid;
+  grid-template-columns: repeat(18, minmax(56px, 1fr));
+  gap: 7px;
+}
+.map button {
+  border-radius: 12px;
+  padding: 0;
+}
+@media (max-width: 660px) {
+  .game,
+  .panel {
+    gap: 20px;
+  }
+  .row,
+  .prompt,
+  .houses {
+    gap: 10px;
+  }
+  .choices,
+  .familyGrid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 14px;
+  }
+  .choices:has(> :nth-child(3):last-child) > :last-child {
+    grid-column: 1/-1;
+    width: 50%;
+    justify-self: center;
+  }
+  .choice {
+    padding: 14px 6px;
+    gap: 5px;
+  }
+  .choice svg {
+    width: 86px;
+  }
+  .tray {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+  }
+  .game .sortTile {
+    width: 44%;
+    padding: 8px;
+    gap: 4px;
+  }
+  .houses button {
+    padding: 10px 5px;
+  }
+}
