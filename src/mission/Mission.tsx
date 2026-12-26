@@ -81,6 +81,11 @@ function Pack({ pack }: { pack: number }) {
   const record = useRecorder("mission", entries.length * 3, pack);
   const key = String(pack),
     state = progress.packs[key];
+  const [finished, complete] = useState(false);
+  // Wait for the local Firestore snapshot, never the network acknowledgement.
+  useEffect(() => {
+    if (finished && state?.learned) nav("/test/" + pack, { replace: true });
+  }, [finished, state?.learned, nav, pack]);
   const [start] = useState(() => state ?? freshPack(today()));
   useEffect(() => {
     if (!state) record.save({ missed: [], pack: { key, state: start } });
@@ -121,7 +126,7 @@ function Pack({ pack }: { pack: number }) {
             });
             record.finish();
             play("light-up");
-            nav("/test/" + pack, { replace: true });
+            complete(true);
           }}
         />
       ) : (

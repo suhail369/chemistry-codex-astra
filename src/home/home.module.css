@@ -1,0 +1,249 @@
+.home {
+  width: min(1100px, 92%);
+  margin: clamp(24px, 4vw, 56px) auto 64px;
+}
+.banner {
+  border: 3px solid;
+  border-radius: 32px;
+  position: relative;
+  background: linear-gradient(168deg, #d1f2ff 16%, #f1fbff 84%);
+  overflow: hidden;
+  box-shadow: 0 6px var(--ink);
+  display: flex;
+  align-items: center;
+  min-height: 362px;
+}
+.copy {
+  position: relative;
+  z-index: 1;
+  width: 53%;
+  padding: 40px 0 46px 5%;
+}
+.copy > b {
+  background: #fffaf0;
+  border: 2px solid;
+  border-radius: 30px;
+  padding: 5px 16px;
+  display: inline-block;
+  font-size: 18px;
+}
+.copy p {
+  margin: 10px 0 26px;
+  max-width: 390px;
+}
+.copy a {
+  gap: 14px;
+}
+.banner img {
+  position: absolute;
+  width: 74%;
+  bottom: -2px;
+  right: -12%;
+}
+.line,
+.tools,
+.tool,
+.path li,
+.path a {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.line {
+  margin-top: 16px;
+}
+.line h1 {
+  font-size: clamp(38px, 4.1vw, 58px);
+}
+.tools {
+  margin: 30px 0 22px;
+  flex-wrap: wrap;
+  gap: 14px;
+}
+.tool,
+.method summary {
+  font-size: 20px;
+  font-weight: 850;
+  min-height: 56px;
+  padding: 10px 18px;
+  cursor: pointer;
+}
+.tool {
+  color: inherit;
+  text-decoration: none;
+  border: 2px solid;
+  border-radius: 16px;
+  box-shadow: 0 3px;
+  background: white;
+}
+.tool[role="switch"] {
+  margin-left: auto;
+}
+.tool i {
+  width: 46px;
+  height: 26px;
+  border: 2px solid;
+  display: flex;
+  align-items: center;
+  padding: 2px;
+  border-radius: 20px;
+}
+.tool i:before {
+  content: "";
+  border-radius: 100%;
+  width: 18px;
+  height: 18px;
+  background: var(--ink);
+}
+.tool[aria-checked="true"] i {
+  background: #92e7bc;
+  justify-content: flex-end;
+}
+.method {
+  border: 2px solid var(--ink);
+  background: #fff2c5;
+  border-radius: 16px;
+}
+.method summary {
+  line-height: 36px;
+}
+.method > div {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 24px;
+  text-align: center;
+  padding: 15px;
+}
+.method svg {
+  display: block;
+  margin: 0 auto 12px;
+  width: 75px;
+}
+.method button {
+  display: grid;
+  margin: 0 auto 16px;
+}
+.method button svg {
+  width: 30px;
+  margin: 0;
+}
+.home h2 {
+  font-size: 34px;
+  margin: 36px 0 16px;
+}
+.path {
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 12px 20px;
+}
+.path li {
+  padding: 12px 18px;
+  min-height: 68px;
+  border-radius: 16px;
+  background: #f0eee5;
+  color: #495e6d;
+  font-weight: 800;
+}
+.path li svg {
+  flex: none;
+}
+.path small {
+  margin-left: auto;
+  font-size: 16px;
+}
+.path li:first-child {
+  padding: 0;
+  background: #cef2da;
+  color: var(--ink);
+  border: 2px solid #359a71;
+}
+.path a {
+  padding: 10px 16px;
+  color: inherit;
+  text-decoration: none;
+  width: 100%;
+}
+.stage {
+  width: min(94%, 1200px);
+  margin: 0 auto;
+  padding: 34px 0 70px;
+}
+.counter {
+  text-align: center;
+  margin: 0 auto 26px;
+  font-weight: 850;
+}
+.lights {
+  display: grid;
+  grid-template-columns: repeat(18, 1fr);
+  width: min(100%, 630px);
+  gap: 3px;
+}
+.lights i {
+  background: #e4e4de;
+  aspect-ratio: 1;
+  border-radius: 20%;
+}
+.lights i[data-lit="true"] {
+  background: var(--tint);
+  border: 2px solid var(--edge);
+  animation: pop 0.6s ease-out;
+}
+@keyframes pop {
+  50% {
+    transform: scale(1.35);
+    background: #ffcf50;
+  }
+}
+@media (max-width: 980px) {
+  .copy {
+    width: 66%;
+  }
+  .banner img {
+    width: 64%;
+    right: -13%;
+  }
+  .tool[role="switch"] {
+    margin-left: 0;
+  }
+}
+@media (max-width: 760px) {
+  .banner {
+    display: block;
+    text-align: center;
+  }
+  .copy {
+    padding: 22px 14px 0;
+    width: 100%;
+  }
+  .copy p {
+    margin: 10px auto 20px;
+  }
+  .line,
+  .tools {
+    justify-content: center;
+  }
+  .line {
+    gap: 8px;
+  }
+  .line h1 {
+    font-size: 34px;
+  }
+  .banner img {
+    display: block;
+    position: static;
+    margin: 20px auto -2px;
+    width: 100%;
+  }
+  .path {
+    grid-template-columns: 1fr;
+  }
+  .method > div {
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+  }
+  .stage {
+    padding-top: 26px;
+  }
+}

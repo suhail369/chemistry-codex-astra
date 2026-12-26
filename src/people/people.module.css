@@ -200,3 +200,11 @@
     background-size: 720px auto;
   }
 }
+.bar strong a {
+  display: flex;
+  align-items: center;
+  gap: inherit;
+  text-decoration: none;
+  color: inherit;
+  min-height: 44px;
+}

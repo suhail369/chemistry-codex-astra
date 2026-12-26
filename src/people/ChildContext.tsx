@@ -5,6 +5,7 @@ export const ChildContext = createContext<{
   family: Family;
   child: Child;
   demo?: boolean;
+  setRead?: (read: boolean) => void;
   progress: Progress;
   switchChild(): void;
 } | null>(null);

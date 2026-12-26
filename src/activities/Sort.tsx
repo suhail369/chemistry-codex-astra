@@ -5,7 +5,7 @@ import { drag } from "./drag";
 import type { Round } from "./types";
 import { game as g } from "../strings/en";
 import s from "./game.module.css";
-export function Sort({ task, attempt, missed }: Round<"sort">) {
+export function Sort({ task, attempt }: Round<"sort">) {
   const [chosen, pick] = useState(0),
     [homes, set] = useState<Record<number, string>>({});
   function place(z: number, f: string) {
@@ -23,11 +23,10 @@ export function Sort({ task, attempt, missed }: Round<"sort">) {
             key={z}
             className={s.sortTile}
             aria-pressed={chosen === z}
-            aria-label={byZ(z).name}
+            aria-label={byZ(z).symbol + " " + byZ(z).name}
             {...drag(z, pick, place)}
           >
-            <strong>{byZ(z).symbol}</strong>
-            {byZ(z).name}
+            <strong>{byZ(z).symbol}</strong> {byZ(z).name}
           </button>
         ))}
       </div>

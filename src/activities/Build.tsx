@@ -65,9 +65,14 @@ export function Build({ task, attempt, missed, teach }: Round<"build">) {
       <button
         className={s.primary}
         disabled={!slots[0]}
-        onClick={() =>
-          attempt(slots.join("") === answer ? [] : [task.z], answer)
-        }
+        onClick={() => {
+          const correct = slots.join("") === answer;
+          if (!correct) {
+            set(["", ""]);
+            pick("");
+          }
+          attempt(correct ? [] : [task.z], answer);
+        }}
       >
         {g.check}
       </button>

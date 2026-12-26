@@ -2,9 +2,10 @@ import { readDemo, watchDemo } from "./demo";
 import { silence } from "../audio/speech";
 import { unlock, play } from "../audio/sounds";
 import { useState, useEffect, type ReactNode } from "react";
-import { useNavigate, useLocation } from "react-router-dom";
+import { Link, useNavigate, useLocation } from "react-router-dom";
 import { watchUser, login, logout, report } from "../firebase/app";
 import {
+  updateChild,
   watchMyFamily,
   canSetup,
   type Family,
@@ -23,8 +24,17 @@ function Bar({ child, back }: { child?: Child; back?: () => void }) {
     <header className={s.bar}>
       <div>
         <strong>
-          <img src="/mark.svg" alt="" />
-          {t.brand}
+          {child ? (
+            <Link to="/">
+              <img src="/mark.svg" alt="" />
+              {t.brand}
+            </Link>
+          ) : (
+            <>
+              <img src="/mark.svg" alt="" />
+              {t.brand}
+            </>
+          )}
         </strong>
         <button
           className={s.sound}
@@ -81,6 +91,14 @@ function Active({
   children,
   demo,
 }: Props & { child: Child; back: () => void }) {
+  const key = "town.speech." + child.id;
+  const [auto, toggle] = useState(() => localStorage.getItem(key) === "true");
+  function setRead(readAloud: boolean) {
+    if (demo) {
+      localStorage.setItem(key, String(readAloud));
+      toggle(readAloud);
+    } else void updateChild(family.id, child.id, { readAloud }).catch(report);
+  }
   const [progress, set] = useState<Progress | undefined>(() =>
     demo ? readDemo(child.id) : undefined,
   );
@@ -93,7 +111,14 @@ function Active({
       <Bar child={child} back={back} />
       {progress ? (
         <ChildContext.Provider
-          value={{ child, family, progress, switchChild: back, demo }}
+          value={{
+            child: demo ? { ...child, readAloud: auto } : child,
+            family,
+            progress,
+            switchChild: back,
+            demo,
+            setRead,
+          }}
         >
           {children}
         </ChildContext.Provider>
@@ -122,7 +147,7 @@ export function Players(props: Props) {
           players={props.family.children}
           pick={(id) => {
             set(id);
-            nav("/table");
+            nav("/");
           }}
         />
       </div>

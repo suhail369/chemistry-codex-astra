@@ -1,11 +1,44 @@
+import { Home } from "./home/Home";
+import { Lab } from "./lab/Lab";
+import { Mission } from "./mission/Mission";
+import { TestScreen } from "./test/TestScreen";
+import { townTestOpen } from "./test/buildTest";
+import { today } from "./mission/session";
+import { useChild } from "./people/ChildContext";
+import { silence } from "./audio/speech";
+import styles from "./home/home.module.css";
 import { createRoot } from "react-dom/client";
 import { useEffect, useState } from "react";
-import { HashRouter, Routes, Route } from "react-router-dom";
+import {
+  HashRouter,
+  Routes,
+  Route,
+  Navigate,
+  useLocation,
+  useParams,
+} from "react-router-dom";
 import "./styles/tokens.css";
 import { Welcome, Players } from "./people/Welcome";
 import { TableScreen } from "./table/PeriodicTable";
 import { refresh } from "./strings/en";
+function Challenge() {
+  const { pack } = useParams();
+  const { progress } = useChild();
+  if (
+    pack === "town" &&
+    townTestOpen(progress.packs[6]?.testPassedOn ?? null, today())
+  )
+    return <TestScreen pack={null} />;
+  if (pack === "1" && progress.packs[1]?.learned) return <TestScreen />;
+  return <Navigate to="/" replace />;
+}
 function App() {
+  const loc = useLocation();
+  useEffect(() => {
+    window.scrollTo(0, 0);
+    return silence;
+  }, [loc.pathname.split("/")[1]]);
+
   const [error, set] = useState("");
   useEffect(() => {
     const receive = (e: Event) => set((e as CustomEvent).detail);
@@ -15,7 +48,31 @@ function App() {
   const table = (
     <Routes>
       <Route path="/table/:symbol?" element={<TableScreen />} />
-      <Route path="*" element={<TableScreen />} />
+      <Route
+        path="/mission/1"
+        element={
+          <main className={styles.stage}>
+            <Mission />
+          </main>
+        }
+      />
+      <Route
+        path="/test/:pack"
+        element={
+          <main className={styles.stage}>
+            <Challenge />
+          </main>
+        }
+      />
+      <Route
+        path="/lab"
+        element={
+          <main className={styles.stage}>
+            <Lab />
+          </main>
+        }
+      />
+      <Route path="*" element={<Home />} />
     </Routes>
   );
   if (error === refresh) return <p role="alert">{error}</p>;

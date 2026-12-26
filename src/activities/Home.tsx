@@ -48,6 +48,7 @@ export function Home({ task, attempt, missed, teach }: Round<"home">) {
       {wide ? (
         <div className={s.mapScroll}>
           <div className={s.map}>
+            <img src="/town.svg" alt="" />
             {elements.map((v) => {
               const { row, col } = gridPosition(v.z);
               return (
