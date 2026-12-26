@@ -1,3 +1,6 @@
+import { entryFor, packNumbers } from "../data/core";
+import { Speaker } from "../audio/Speaker";
+import { Picture } from "../activities/Picture";
 import { useChild } from "../people/ChildContext";
 import { Avatar } from "../people/Avatar";
 import people from "../people/people.module.css";
@@ -7,10 +10,7 @@ import { table as t } from "../strings/en";
 import { MiniMap } from "./FamilyView";
 import { title, tint } from "./PeriodicTable";
 import s from "./table.module.css";
-const core = new Set([
-  1, 6, 7, 8, 20, 11, 17, 19, 26, 13, 29, 47, 79, 30, 50, 2, 10, 18, 12, 3, 14,
-  15, 16, 28, 53, 9, 5, 4, 80, 82,
-]);
+const core = new Set(packNumbers.flat());
 export function ElementCard({
   z,
   onClose,
@@ -19,6 +19,7 @@ export function ElementCard({
   onClose: () => void;
 }) {
   const e = byZ(z);
+  const entry = entryFor(z);
   const { child, switchChild } = useChild();
   const [more, set] = useState(false);
   const node = useRef<HTMLDivElement>(null);
@@ -85,14 +86,42 @@ export function ElementCard({
             <span>{e.z}</span>
             {e.symbol}
           </div>
-          {z === 11 ? (
+          {entry ? (
+            <Picture name={entry.picture} />
+          ) : z === 11 ? (
             <img src="/salt.svg" alt="" />
           ) : (
             <MiniMap family={e.family} z={z} />
           )}
         </div>
         <div className={s.details}>
-          <h2 id="name">{e.name}</h2>
+          <div className={s.cardTitle}>
+            <h2 id="name">{e.name}</h2>
+            <Speaker
+              text={[
+                e.name,
+                e.symbol.split("").join(". "),
+                e.family,
+                e.state === "unknown" ? t.unknown : e.state,
+                entry?.say,
+                entry?.hook,
+                z === 11 ? t.salt.fact : null,
+                more
+                  ? [
+                      t.mass,
+                      e.mass,
+                      t.protons,
+                      e.z,
+                      entry?.more,
+                      z === 11 ? t.salt.extra : null,
+                    ].join(" ")
+                  : null,
+              ]
+                .filter(Boolean)
+                .join(". ")}
+            />
+          </div>
+          {entry && <p>{entry.say}</p>}
           {z === 11 && <p>{t.salt.fact}</p>}
           <dl>
             <div>
@@ -109,6 +138,7 @@ export function ElementCard({
               <dd>{e.state === "unknown" ? t.unknown : title(e.state)}</dd>
             </div>
           </dl>
+          {entry && <p className={s.clue}>{entry.hook}</p>}
           {core.has(z) && (
             <>
               {more && (
@@ -123,6 +153,7 @@ export function ElementCard({
                       <dd>{z}</dd>
                     </div>
                   </dl>
+                  {entry && <p>{entry.more}</p>}
                   {z === 11 && <p>{t.salt.extra}</p>}
                 </>
               )}

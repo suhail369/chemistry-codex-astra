@@ -6,7 +6,8 @@ import { PeriodicTable, tileStatus, TableScreen } from "./PeriodicTable";
 import { ElementCard } from "./ElementCard";
 import { newCard } from "../review/schedule";
 const changePlayer = vi.fn();
-vi.mock("../people/ChildContext", () => ({
+vi.mock("../people/ChildContext", async (original) => ({
+  ...(await original<typeof import("../people/ChildContext")>()),
   useChild: () => ({
     child: { name: "Asha", icon: "Fox" },
     switchChild: changePlayer,

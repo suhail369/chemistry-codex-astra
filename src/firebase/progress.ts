@@ -40,12 +40,13 @@ export interface Activity {
 type Meta = Pick<Activity, "moduleId" | "type" | "pack" | "total">;
 export interface ActivityRecorder {
   save(change: {
-    correct: boolean;
+    correct?: boolean;
     missed: number[];
     cards?: Card[];
     pack?: { key: string; state: Partial<PackState> };
   }): void;
   finish(): void;
+  dispose?(): void;
 }
 const root = (f: string, c: string) => "families/" + f + "/children/" + c;
 export function decode(data?: DocumentData): Progress {
@@ -159,5 +160,9 @@ export function recorder(
     batch.set(event, data);
     void batch.commit().catch(report);
   }
-  return { save: persist, finish: () => persist() };
+  return {
+    save: persist,
+    finish: () => persist(),
+    dispose: () => page?.removeEventListener("visibilitychange", tick),
+  };
 }

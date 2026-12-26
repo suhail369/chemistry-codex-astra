@@ -1,3 +1,6 @@
+import { readDemo, watchDemo } from "./demo";
+import { silence } from "../audio/speech";
+import { unlock, play } from "../audio/sounds";
 import { useState, useEffect, type ReactNode } from "react";
 import { useNavigate, useLocation } from "react-router-dom";
 import { watchUser, login, logout, report } from "../firebase/app";
@@ -29,6 +32,10 @@ function Bar({ child, back }: { child?: Child; back?: () => void }) {
           onClick={() => {
             localStorage.muted = String(!muted);
             set(!muted);
+            if (muted) {
+              unlock();
+              play("right");
+            }
           }}
         >
           <svg
@@ -74,18 +81,19 @@ function Active({
   children,
   demo,
 }: Props & { child: Child; back: () => void }) {
-  const [progress, set] = useState<Progress | undefined>(
-    demo ? { cards: [], packs: {} } : undefined,
+  const [progress, set] = useState<Progress | undefined>(() =>
+    demo ? readDemo(child.id) : undefined,
   );
   useEffect(() => {
-    if (!demo) return watchProgress(family.id, child.id, "periodic-table", set);
+    if (demo) return watchDemo(child.id, set);
+    return watchProgress(family.id, child.id, "periodic-table", set);
   }, [family.id, child.id, demo]);
   return (
     <>
       <Bar child={child} back={back} />
       {progress ? (
         <ChildContext.Provider
-          value={{ child, family, progress, switchChild: back }}
+          value={{ child, family, progress, switchChild: back, demo }}
         >
           {children}
         </ChildContext.Provider>
@@ -125,6 +133,7 @@ export function Players(props: Props) {
       key={child.id}
       child={child}
       back={() => {
+        silence();
         set("");
         nav("/who", { replace: true });
       }}

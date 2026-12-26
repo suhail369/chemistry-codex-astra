@@ -100,3 +100,32 @@ export const game = {
     correct: "",
   },
 };
+export const lesson = {
+  intro: [
+    "Everything is made of tiny bits.",
+    "The tiny bits are called atoms.",
+    "Each kind of atom is an element.",
+    "This map shows where every element lives.",
+    "Neighbours on the same street often act alike.",
+  ],
+  actions: [
+    "Tap the spoon.",
+    "Tap one atom.",
+    "Tap matching pairs.",
+    "Tap any house.",
+    "Tap a street.",
+  ],
+  atoms: ["Round atom", "Striped atom"],
+  start: "Start exploring",
+  pack: "Pack",
+  meet: "Meet",
+  remember: "Memory clue",
+  name: "Element Town",
+  map: "Town map",
+  steps: ["Find", "Meet", "Build", "Place"],
+  go: "Let’s go",
+  read: "Read everything aloud",
+  learn: "Learn",
+  light: "Street lights on!",
+  guide: "A street runs up and down.",
+};

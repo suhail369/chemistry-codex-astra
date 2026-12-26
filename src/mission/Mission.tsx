@@ -1,0 +1,159 @@
+import { useEffect, useState } from "react";
+import { useNavigate } from "react-router-dom";
+import { useChild } from "../people/ChildContext";
+import { updateChild } from "../firebase/family";
+import { report } from "../firebase/app";
+import { newCard, type Card } from "../review/schedule";
+import { packEntries, type CoreEntry, PACK_TITLES } from "../data/core";
+import { byZ } from "../data/elements";
+import { ActivityView } from "../activities/registry";
+import { makeTiles } from "../activities/Build";
+import { shuffle, type Task } from "../activities/types";
+import { Picture } from "../activities/Picture";
+import { Speaker } from "../audio/Speaker";
+import { play } from "../audio/sounds";
+import { title, tint } from "../table/PeriodicTable";
+import { game as g, lesson as t } from "../strings/en";
+import { Introduction } from "./Introduction";
+import { useRecorder, today, freshPack } from "./session";
+import a from "../activities/game.module.css";
+import s from "./lesson.module.css";
+export function missionCards(entries: CoreEntry[], cards: Card[], day: string) {
+  return entries
+    .flatMap(({ z }) => [
+      newCard(`symbol-${z}`, day),
+      newCard(`family-${z}`, day),
+    ])
+    .filter((c) => !cards.some((old) => c.id === old.id));
+}
+export function findTask(entry: CoreEntry, random = Math.random): Task {
+  return {
+    kind: "find",
+    z: entry.z,
+    answer: entry.picture,
+    options: shuffle([entry.picture, ...entry.decoys], random),
+  };
+}
+export function Meet({ entry, next }: { entry: CoreEntry; next: () => void }) {
+  const e = byZ(entry.z);
+  return (
+    <div className={a.panel}>
+      <div className={a.prompt}>
+        <h1>
+          {t.meet} {e.name}
+        </h1>
+        <Speaker
+          text={[
+            e.name,
+            e.symbol.split("").join(". "),
+            e.family,
+            entry.say,
+            entry.hook,
+          ].join(". ")}
+        />
+      </div>
+      <div className={s.meet} style={tint(e.family)}>
+        <div>
+          <small>{e.z}</small>
+          {e.symbol}
+        </div>
+        <Picture name={entry.picture} />
+      </div>
+      <strong>{title(e.family)}</strong>
+      <p>{entry.say}</p>
+      <div className={s.hook}>
+        <b>{t.remember}</b>
+        {entry.hook}
+      </div>
+      <button className={a.primary} onClick={next}>
+        {g.next} →
+      </button>
+    </div>
+  );
+}
+function Pack({ pack }: { pack: number }) {
+  const nav = useNavigate();
+  const { progress } = useChild();
+  const [entries] = useState(() => packEntries(pack));
+  const [tasks] = useState(() =>
+    entries.flatMap((v): (Task | null)[] => [
+      findTask(v),
+      null,
+      { kind: "build", z: v.z, tiles: makeTiles(byZ(v.z).symbol) },
+      { kind: "home", z: v.z },
+    ]),
+  );
+  const [index, set] = useState(0);
+  const record = useRecorder("mission", entries.length * 3, pack);
+  const key = String(pack),
+    state = progress.packs[key];
+  const [start] = useState(() => state ?? freshPack(today()));
+  useEffect(() => {
+    if (!state) record.save({ missed: [], pack: { key, state: start } });
+  }, [record, start, state, key]);
+  const entry = entries[Math.floor(index / 4)],
+    task = tasks[index];
+  return (
+    <>
+      <div className={s.steps}>
+        <strong>{PACK_TITLES[pack]}</strong>
+        {entries.map((e, i) => (
+          <span
+            key={e.z}
+            data-current={e === entry}
+            data-lit={index > i * 4 + 3}
+          >
+            {index > i * 4 + 3 ? byZ(e.z).symbol : i + 1}
+          </span>
+        ))}
+      </div>
+      {task ? (
+        <ActivityView
+          key={index}
+          task={task}
+          hook={task.kind === "find" ? undefined : entry.hook}
+          teach
+          guess={task.kind === "find"}
+          onDone={(result) => {
+            if (index < tasks.length - 1) {
+              record.save(result);
+              set(index + 1);
+              return;
+            }
+            record.save({
+              ...result,
+              cards: missionCards(entries, progress.cards, today()),
+              pack: { key, state: { learned: true } },
+            });
+            record.finish();
+            play("light-up");
+            nav("/test/" + pack, { replace: true });
+          }}
+        />
+      ) : (
+        <Meet entry={entry} next={() => set(index + 1)} />
+      )}
+    </>
+  );
+}
+export function Mission({ pack = 1 }: { pack?: number }) {
+  const { child, family, demo } = useChild();
+  const key = "town.intro." + child.id;
+  const [seen, set] = useState(
+    () => child.introSeen || !!(demo && localStorage.getItem(key)),
+  );
+  if (!seen)
+    return (
+      <Introduction
+        done={() => {
+          if (demo) localStorage.setItem(key, "seen");
+          else
+            void updateChild(family.id, child.id, { introSeen: true }).catch(
+              report,
+            );
+          set(true);
+        }}
+      />
+    );
+  return <Pack pack={pack} />;
+}

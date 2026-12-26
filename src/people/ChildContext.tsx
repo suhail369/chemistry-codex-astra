@@ -4,6 +4,7 @@ import type { Progress } from "../firebase/progress";
 export const ChildContext = createContext<{
   family: Family;
   child: Child;
+  demo?: boolean;
   progress: Progress;
   switchChild(): void;
 } | null>(null);
