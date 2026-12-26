@@ -88,11 +88,11 @@ export function Home() {
                 tag,
                 packNumber === 1 ? t.title : PACK_TITLES[packNumber],
                 t.discover,
-                packNumber === 1
-                  ? pack
-                    ? t.restart
-                    : t.start
-                  : `Start Pack ${packNumber}`,
+                pack
+                  ? `Continue Pack ${packNumber}`
+                  : packNumber === 1
+                    ? t.start
+                    : `Start Pack ${packNumber}`,
               ];
   return (
     <main className={s.home}>

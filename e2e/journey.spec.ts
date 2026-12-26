@@ -127,7 +127,19 @@ for (const width of [1280, 390])
     ])
       await exact(page, label).click();
     await accessible(page);
-    for (let i = 0; i < 20; i++) await answer(page, width);
+    await answer(page, width);
+    await exact(page, "Asha").click();
+    await exact(page, "Ravi").click();
+    await expect(
+      page.getByRole("link", { name: "Start Pack 1" }),
+    ).toBeVisible();
+    await exact(page, "Ravi").click();
+    await exact(page, "Asha").click();
+    await page.getByRole("link", { name: "Continue Pack 1" }).click();
+    await expect(
+      page.getByRole("heading", { name: "Meet Hydrogen" }),
+    ).toBeVisible();
+    for (let i = 0; i < 19; i++) await answer(page, width);
     await page.waitForURL("**/test/1");
     await accessible(page);
     for (let i = 0; i < 6; i++) await answer(page, width);

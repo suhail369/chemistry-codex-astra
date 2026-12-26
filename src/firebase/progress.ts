@@ -1,12 +1,16 @@
 import type { Task } from "../activities/types";
-export interface Attempt {
-  tasks: Task[];
-  index: number;
+export interface ActivityCheckpoint {
   correct: number;
   missed: number[];
   eventId: string;
   seconds: number;
   started: number;
+}
+export interface MissionCheckpoint extends ActivityCheckpoint {
+  index: number;
+}
+export interface Attempt extends MissionCheckpoint {
+  tasks: Task[];
 }
 import {
   doc,
@@ -26,6 +30,7 @@ import { localDay } from "../review/day";
 import { db, report, check } from "./app";
 export interface PackState {
   attempt?: Attempt | null;
+  mission?: MissionCheckpoint | null;
   startedOn: string;
   learned: boolean;
   bestScore: number;
@@ -118,11 +123,40 @@ export function watchActivity(
     report,
   );
 }
+export function watchMissionActivity(
+  family: string,
+  child: string,
+  receive: (activity: Activity[]) => void,
+) {
+  return onSnapshot(
+    query(
+      collection(db, root(family, child), "activity"),
+      where("type", "==", "mission"),
+    ),
+    { includeMetadataChanges: true },
+    (snapshot) => {
+      // An online cache can omit older attempts until this query reaches Firestore.
+      if (snapshot.metadata.fromCache && navigator.onLine) return;
+      try {
+        receive(
+          snapshot.docs.map((record) => {
+            const data = record.data();
+            check(data);
+            return { ...data, id: record.id, at: data.at.toDate() } as Activity;
+          }),
+        );
+      } catch (error) {
+        report(error);
+      }
+    },
+    report,
+  );
+}
 export function startActivity(
   f: string,
   c: string,
   a: Meta,
-  resume?: Attempt | null,
+  resume?: ActivityCheckpoint | null,
 ) {
   return recorder(db, f, c, a, resume);
 }
@@ -131,7 +165,7 @@ export function recorder(
   f: string,
   c: string,
   a: Meta,
-  resume?: Attempt | null,
+  resume?: ActivityCheckpoint | null,
 ): ActivityRecorder {
   const path = root(f, c);
   const events = collection(store, path, "activity");
@@ -173,6 +207,8 @@ export function recorder(
         );
       if (change.pack) {
         const state = { ...change.pack.state };
+        if (state.mission)
+          state.mission = { ...state.mission, seconds: data.seconds };
         if (state.attempt)
           state.attempt = { ...state.attempt, seconds: data.seconds };
         patch.packs = { [change.pack.key]: state };

@@ -146,7 +146,6 @@ export const quiz = {
 };
 export const town = {
   start: "Start Pack 1",
-  restart: "Restart Pack 1",
   title: "What’s in you?",
   tag: "Pack 1 · In You",
   discover: "Meet five elements hiding in everyday things.",

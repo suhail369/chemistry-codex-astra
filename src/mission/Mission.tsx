@@ -1,6 +1,11 @@
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { useChild } from "../people/ChildContext";
+import {
+  watchMissionActivity,
+  type MissionCheckpoint,
+} from "../firebase/progress";
+import { recoverMission } from "./checkpoint";
 import { updateChild } from "../firebase/family";
 import { report } from "../firebase/app";
 import { newCard, type Card } from "../review/schedule";
@@ -67,7 +72,13 @@ export function Meet({ entry, next }: { entry: CoreEntry; next: () => void }) {
     </div>
   );
 }
-function Pack({ pack }: { pack: number }) {
+function Pack({
+  pack,
+  checkpoint,
+}: {
+  pack: number;
+  checkpoint: MissionCheckpoint | null;
+}) {
   const nav = useNavigate();
   const { progress } = useChild();
   const [entries] = useState(() => packEntries(pack));
@@ -79,8 +90,30 @@ function Pack({ pack }: { pack: number }) {
       { kind: "home", z: v.z },
     ]),
   );
-  const [index, set] = useState(0);
-  const record = useRecorder("mission", entries.length * 3, pack);
+  const [run, set] = useState(
+    () =>
+      checkpoint ?? {
+        index: 0,
+        correct: 0,
+        missed: [],
+        started: Date.now(),
+        seconds: 0,
+        eventId: "",
+      },
+  );
+  const { index } = run;
+  const record = useRecorder("mission", entries.length * 3, pack, checkpoint);
+  function advance(result: { correct?: boolean; missed: number[] }) {
+    const next = {
+      ...run,
+      index: index + 1,
+      eventId: record.eventId ?? "",
+      correct: run.correct + Number(result.correct ?? false),
+      missed: [...run.missed, ...result.missed],
+    };
+    record.save({ ...result, pack: { key, state: { mission: next } } });
+    set(next);
+  }
   const key = String(pack),
     state = progress.packs[key];
   const [finished, complete] = useState(false);
@@ -117,14 +150,13 @@ function Pack({ pack }: { pack: number }) {
           guess={task.kind === "find"}
           onDone={(result) => {
             if (index < tasks.length - 1) {
-              record.save(result);
-              set(index + 1);
+              advance(result);
               return;
             }
             record.save({
               ...result,
               cards: missionCards(entries, progress.cards, today()),
-              pack: { key, state: { learned: true } },
+              pack: { key, state: { learned: true, mission: null } },
             });
             record.finish();
             play("light-up");
@@ -132,7 +164,7 @@ function Pack({ pack }: { pack: number }) {
           }}
         />
       ) : (
-        <Meet entry={entry} next={() => set(index + 1)} />
+        <Meet entry={entry} next={() => advance({ missed: [] })} />
       )}
     </>
   );
@@ -156,5 +188,30 @@ export function Mission({ pack = 1 }: { pack?: number }) {
         }}
       />
     );
-  return <Pack pack={pack} />;
+  return <ResumePack pack={pack} />;
+}
+
+function ResumePack({ pack }: { pack: number }) {
+  const { child, family, demo, progress } = useChild();
+  const [initial] = useState(() => {
+    const state = progress.packs[pack];
+    return {
+      checkpoint: state?.learned ? null : (state?.mission ?? null),
+      needsHistory:
+        !demo && !!state && !state.learned && state.mission === undefined,
+    };
+  });
+  const [recovered, setRecovered] = useState<MissionCheckpoint | null>();
+  useEffect(() => {
+    if (!initial.needsHistory) return;
+    return watchMissionActivity(family.id, child.id, (activity) => {
+      setRecovered(recoverMission(activity, pack, packEntries(pack).length));
+    });
+  }, [initial.needsHistory, family.id, child.id, pack]);
+
+  if (initial.needsHistory && recovered === undefined)
+    return <p role="status">Loading saved mission…</p>;
+  return (
+    <Pack pack={pack} checkpoint={initial.checkpoint ?? recovered ?? null} />
+  );
 }
