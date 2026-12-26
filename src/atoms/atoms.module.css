@@ -1,0 +1,159 @@
+.page {
+  width: min(1100px, 92%);
+  margin: auto;
+  padding: 28px 0 60px;
+}
+.page nav {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 28px;
+}
+.page a {
+  color: var(--ink);
+  font-weight: 850;
+  text-underline-offset: 4px;
+}
+.page header {
+  margin-bottom: 24px;
+}
+.kicker,
+.page nav span {
+  font-size: 0.85rem;
+  font-weight: 850;
+  color: #534378;
+}
+.kicker {
+  margin: 0 0 8px;
+}
+.workbench {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 20px;
+}
+.viewer,
+.controls {
+  border: 2px solid var(--ink);
+  border-radius: 24px;
+  box-shadow: 0 5px var(--ink);
+  padding: clamp(15px, 3vw, 28px);
+  min-width: 0;
+}
+.viewer {
+  background: #eee6ff;
+}
+.controls {
+  background: #fffdf6;
+}
+.workbench h2 {
+  font-size: clamp(26px, 3vw, 37px);
+}
+.diagram {
+  display: grid;
+  place-items: center;
+  position: relative;
+  height: clamp(210px, 24vw, 300px);
+  margin: 14px 0;
+}
+.cloud {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(ellipse, #d4bdff 0, #dfd0ff 43%, transparent 71%);
+}
+.nucleus {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(2, auto);
+  gap: 2px;
+}
+.nucleus span,
+.electron {
+  display: grid;
+  place-items: center;
+  border: 2px solid var(--ink);
+  border-radius: 50%;
+  width: 34px;
+  height: 34px;
+  font-weight: 900;
+}
+.protons {
+  background: #ffbfae;
+}
+.neutrons {
+  background: #ffe391;
+}
+.electron {
+  position: absolute;
+  background: #b8eae9;
+  top: 26%;
+  right: 22%;
+}
+.electron:nth-of-type(2) {
+  top: 62%;
+  right: 70%;
+}
+.electron:nth-of-type(3) {
+  top: 72%;
+  right: 28%;
+}
+.facts {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  margin: 0;
+  gap: 12px;
+}
+.facts dt,
+.caption {
+  font-size: 0.85rem;
+}
+.facts dd {
+  margin: 0;
+  font-weight: 900;
+}
+.controls fieldset {
+  border: 0;
+  padding: 0;
+  margin: 12px 0;
+  min-width: 0;
+}
+.controls legend {
+  font-weight: 850;
+  margin-bottom: 8px;
+}
+.row {
+  display: grid;
+  grid-template-columns: 1fr 44px 2ch 44px;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 8px;
+}
+.row output {
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+.row button,
+.primary {
+  border: 2px solid var(--ink);
+  border-radius: 12px;
+  background: white;
+  font-weight: 850;
+}
+.row button:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+.primary {
+  background: #ffdf80;
+  padding: 8px 15px;
+}
+.controls details {
+  margin-bottom: 16px;
+}
+@media (max-width: 690px) {
+  .workbench {
+    grid-template-columns: 1fr;
+  }
+}

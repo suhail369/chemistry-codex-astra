@@ -184,3 +184,36 @@ export const town = {
   none: "You practised today. See you next time!",
   readyTown: "The whole town is ready.",
 };
+
+export const atoms = {
+  title: "Build an atom",
+  intro:
+    "Protons and neutrons sit in the tiny nucleus. Electrons are found in the space around it.",
+  modelNote:
+    "This drawing shows where the particles belong. Their sizes and spacing are simplified.",
+  tryAgain:
+    "Check each particle count against the instructions, then try again.",
+  recall:
+    "From memory, which particle count tells you the name of the element? Which two counts give you the mass number?",
+  answer:
+    "The proton count tells you the element. Add the protons and neutrons to find the mass number.",
+};
+
+export const mixtures = {
+  title: "Elements, compounds, and mixtures",
+  intro:
+    "Look at what a sample contains and how its atoms are joined. Each letter in the model is an element symbol.",
+  definitions: {
+    Element: "An element contains only one kind of atom.",
+    Compound:
+      "A compound contains atoms of different elements chemically joined in a fixed ratio.",
+    Mixture:
+      "A mixture contains two or more substances together. The amounts can vary.",
+  },
+  prompt: "Is this sample an element, a compound, or a mixture?",
+  retry:
+    "Look at the whole sample. How many kinds of particles are there? What atoms make up each particle?",
+  recall: "From memory, why is pure water a compound while air is a mixture?",
+  answer:
+    "Pure water contains water molecules with hydrogen and oxygen bonded in a fixed ratio. Air contains several gases mixed together.",
+};

@@ -2,6 +2,7 @@ import { phases } from "../strings/en";
 export interface Module {
   id: string;
   order: number;
+  path?: string;
   title: string;
   status: "open" | "later";
 }
@@ -18,5 +19,6 @@ export const modules: Module[] = phases.map((title, i) => ({
   ][i],
   order: i + 1,
   title,
-  status: i < 2 ? "open" : "later",
+  path: ["/table", "/states", "/atoms", "/mixtures", "/bonds"][i],
+  status: i < 5 ? "open" : "later",
 }));

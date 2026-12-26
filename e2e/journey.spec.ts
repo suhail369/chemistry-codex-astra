@@ -166,6 +166,52 @@ for (const width of [1280, 390])
     await expect(
       page.getByRole("heading", { name: "Draw what you noticed" }),
     ).toBeVisible();
+    await page.getByRole("link", { name: /Back to Element Town/ }).click();
+    await page.getByRole("link", { name: "Inside the atom" }).click();
+    await exact(page, "Add one to protons").click();
+    await exact(page, "Add one to electrons").click();
+    await exact(page, "Check my atom").click();
+    await expect(
+      page.getByText("Progress saved", { exact: true }),
+    ).toBeVisible();
+    await page.getByRole("link", { name: /Back to Element Town/ }).click();
+    await page
+      .getByRole("link", { name: "Elements, compounds, mixtures" })
+      .click();
+    await exact(page, "Try the sorting challenge →").click();
+    await exact(page, "Element").click();
+    await expect(
+      page.getByText("Progress saved", { exact: true }),
+    ).toBeVisible();
+    await page.getByRole("link", { name: /Back to Element Town/ }).click();
+    const openBonds = () =>
+      page.getByRole("link", { name: "Bonds and formulas" }).click();
+    await openBonds();
+    await exact(page, "HO₂").click();
+    await expect(
+      page.getByText(/Try again. Look at which symbol/),
+    ).toBeVisible();
+    await accessible(page);
+    await exact(page, "H₂O").click();
+    await expect(
+      page.getByText("Progress saved", { exact: true }),
+    ).toBeVisible();
+    await page.reload();
+    await exact(page, "Asha").click();
+    await openBonds();
+    await expect(
+      page.getByRole("heading", { name: "Carbon dioxide" }),
+    ).toBeVisible();
+    await exact(page, "CO₂").click();
+    await exact(page, "Next formula →").click();
+    await exact(page, "N₂").click();
+    await expect(
+      page.getByText("Progress saved", { exact: true }),
+    ).toBeVisible();
+    await exact(page, "Finish challenge").click();
+    await expect(
+      page.getByRole("heading", { name: "All three formulas matched!" }),
+    ).toBeVisible();
     await exact(page, "Asha").click();
     await exact(page, "Ravi").click();
     await openStates();
@@ -190,6 +236,18 @@ for (const width of [1280, 390])
     await expect(
       second.getByText("Lab started", { exact: true }),
     ).toBeVisible();
+    const bonds = (panel: typeof first) =>
+      panel.locator("dl > div").filter({ hasText: "Bonds and formulas" });
+    await expect(bonds(first)).toContainText("3/3 complete");
+    await expect(bonds(second)).toContainText("0/3 complete");
+    await expect(
+      first.locator("dl > div").filter({ hasText: "Inside the atom" }),
+    ).toContainText("1/3 complete");
+    await expect(
+      first
+        .locator("dl > div")
+        .filter({ hasText: "Elements, compounds, mixtures" }),
+    ).toContainText("1/6 complete");
     await expect(second.getByText(/Particle challenge/)).toHaveCount(0);
     await expect(first.getByText("Mission · In You")).toBeVisible();
     await expect(first.getByText("Pack test · In You")).toBeVisible();

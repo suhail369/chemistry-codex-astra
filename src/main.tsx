@@ -1,3 +1,6 @@
+import { BondsLab } from "./bonds/BondsLab";
+import { MixturesLab } from "./mixtures/MixturesLab";
+import { AtomsLab } from "./atoms/AtomsLab";
 import { StatesLab } from "./states/StatesLab";
 import { Home, packAvailable } from "./home/Home";
 import { Lab } from "./lab/Lab";
@@ -56,8 +59,13 @@ function App() {
     window.addEventListener("town-error", receive);
     return () => window.removeEventListener("town-error", receive);
   }, []);
+  const preview =
+    import.meta.env.DEV && new URLSearchParams(location.search).has("preview");
   const table = (
     <Routes>
+      <Route path="/atoms" element={<AtomsLab />} />
+      <Route path="/mixtures" element={<MixturesLab />} />
+      <Route path="/bonds" element={<BondsLab />} />
       <Route path="/states" element={<StatesLab />} />
       <Route path="/table/:symbol?" element={<TableScreen />} />
       <Route
@@ -88,10 +96,7 @@ function App() {
     </Routes>
   );
   if (error === refresh) return <p role="alert">{error}</p>;
-  if (
-    import.meta.env.DEV &&
-    new URLSearchParams(location.search).has("preview")
-  ) {
+  if (preview) {
     const children = ["Asha", "Ravi"].map((name, i) => ({
       id: String(i + 1),
       name,

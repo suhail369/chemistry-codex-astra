@@ -1,3 +1,7 @@
+import { builds } from "../atoms/model";
+import { examples } from "../mixtures/model";
+import { formulaTasks } from "../bonds/BondsLab";
+import { watchLessonProgress, type LessonId } from "../modules/lessonProgress";
 import { useEffect, useState } from "react";
 import type { Child } from "../firebase/family";
 import {
@@ -24,6 +28,49 @@ const titles = {
   "town-test": "Big Town Test",
   review: "Daily review",
 };
+
+const lessons = [
+  { id: "atom", title: "Inside the atom", total: builds.length },
+  {
+    id: "mixtures",
+    title: "Elements, compounds, mixtures",
+    total: examples.length,
+  },
+  { id: "bonds", title: "Bonds and formulas", total: formulaTasks.length },
+] as const;
+
+function LessonProgress({
+  familyId,
+  childId,
+  lesson,
+}: {
+  familyId: string;
+  childId: string;
+  lesson: { id: LessonId; title: string; total: number };
+}) {
+  const [completed, setCompleted] = useState<number>();
+  useEffect(
+    () =>
+      watchLessonProgress(
+        familyId,
+        childId,
+        lesson.id,
+        lesson.total,
+        setCompleted,
+      ),
+    [familyId, childId, lesson],
+  );
+  return (
+    <div>
+      <dt>{lesson.title}</dt>
+      <dd>
+        {completed === undefined
+          ? "Loading…"
+          : `${completed}/${lesson.total} complete`}
+      </dd>
+    </div>
+  );
+}
 
 export function ChildPanel({
   familyId,
@@ -85,6 +132,16 @@ export function ChildPanel({
       ) : (
         <p>Lab started</p>
       )}
+      <dl className={s.metrics}>
+        {lessons.map((lesson) => (
+          <LessonProgress
+            key={lesson.id}
+            familyId={familyId}
+            childId={child.id}
+            lesson={lesson}
+          />
+        ))}
+      </dl>
       <h3>Periodic Table</h3>
       {!status ? (
         <p role="status">Loading progress…</p>

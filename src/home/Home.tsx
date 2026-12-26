@@ -186,8 +186,8 @@ export function Home() {
       <ol className={s.path}>
         {modules.map((m) => (
           <li key={m.id}>
-            {m.status === "open" ? (
-              <Link to={m.id === "states" ? "/states" : "/table"}>
+            {m.status === "open" && m.path ? (
+              <Link to={m.path}>
                 <img src="/mark.svg" width="40" alt="" />
                 {m.title}
               </Link>

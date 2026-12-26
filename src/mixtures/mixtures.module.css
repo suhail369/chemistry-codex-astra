@@ -1,0 +1,129 @@
+.page {
+  width: min(1100px, 92%);
+  margin: auto;
+  padding: 28px 0 60px;
+}
+.page nav {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 28px;
+}
+.page a {
+  color: var(--ink);
+  font-weight: 850;
+  text-underline-offset: 4px;
+}
+.page nav span,
+.kicker {
+  color: #30514a;
+  font-size: 0.85rem;
+  font-weight: 850;
+}
+.page header {
+  margin-bottom: 24px;
+}
+.workbench {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 20px;
+}
+.viewer,
+.controls {
+  padding: clamp(14px, 3vw, 28px);
+  border: 2px solid var(--ink);
+  border-radius: 24px;
+  box-shadow: 0 5px var(--ink);
+}
+.viewer {
+  background: #dff3e4;
+}
+.controls {
+  background: #fffdf6;
+}
+.controls h2,
+.viewer h2 {
+  font-size: clamp(27px, 3.3vw, 39px);
+}
+.model {
+  margin: 18px 0 0;
+}
+.model figcaption {
+  margin-top: 10px;
+  font-size: 0.87rem;
+}
+.chamber {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: center;
+  justify-items: center;
+  gap: 10px;
+  min-height: 200px;
+  padding: 16px 10px;
+  background: #f0faf1;
+  border: 2px solid #54776d;
+  border-radius: 18px;
+}
+.molecule {
+  display: flex;
+  align-items: center;
+}
+.molecule span {
+  display: grid;
+  place-items: center;
+  position: relative;
+  width: clamp(26px, 4vw, 36px);
+  height: clamp(26px, 4vw, 36px);
+  font-size: 0.75rem;
+  font-weight: 900;
+  border: 2px solid var(--ink);
+  border-radius: 50%;
+  background: #fff4d5;
+}
+.molecule span + span {
+  margin-left: -3px;
+}
+.molecule [data-atom="O"] {
+  background: #ffc6b9;
+}
+.molecule [data-atom="N"] {
+  background: #c7dfff;
+}
+.molecule [data-atom="C"] {
+  background: #dcd9ed;
+}
+.molecule [data-atom="He"] {
+  background: #d3bfff;
+}
+.choices {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 14px 0;
+}
+.choices button,
+.primary {
+  padding: 7px 13px;
+  border: 2px solid var(--ink);
+  border-radius: 12px;
+  background: white;
+  font-weight: 850;
+}
+.choices button[aria-pressed="true"] {
+  background: #c5ecd7;
+}
+.choices button:disabled {
+  cursor: default;
+}
+.primary {
+  background: #ffe08a;
+}
+.controls details {
+  margin-bottom: 16px;
+}
+@media (max-width: 690px) {
+  .workbench {
+    grid-template-columns: 1fr;
+  }
+}
