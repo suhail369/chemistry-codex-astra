@@ -184,3 +184,16 @@
     font-size: 18px;
   }
 }
+.scene:before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  background: url(/town.svg) center bottom / max(820px, min(100%, 105vh)) auto
+    no-repeat;
+}
+@media (max-height: 700px) {
+  .scene:before {
+    background-size: 720px auto;
+  }
+}

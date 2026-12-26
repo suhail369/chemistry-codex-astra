@@ -16,7 +16,7 @@ import {
 import { failed, refresh } from "../strings/en";
 const env = import.meta.env;
 const app = initializeApp(
-  env.DEV
+  import.meta.env.DEV
     ? { projectId: "demo-town", apiKey: "demo-town", authDomain: "localhost" }
     : {
         projectId: env.VITE_FIREBASE_PROJECT_ID,
@@ -36,7 +36,7 @@ export const db = initializeFirestore(
         }),
       },
 );
-if (env.DEV) {
+if (import.meta.env.DEV) {
   connectAuthEmulator(auth, "http://127.0.0.1:9099", { disableWarnings: true });
   connectFirestoreEmulator(db, "127.0.0.1", 8080);
 }

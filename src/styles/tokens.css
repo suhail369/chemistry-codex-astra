@@ -1,0 +1,75 @@
+@import "@fontsource-variable/fredoka";
+@import "@fontsource-variable/nunito";
+:root {
+  --ink: #19334d;
+  --paper: #fffaf0;
+  --width: min(92%, 1360px);
+  --display: "Fredoka Variable", sans-serif;
+  --f0: #c7f4da;
+  --e0: #319a71;
+  --f1: #e4d6ff;
+  --e1: #956bd7;
+  --f2: #ffcdc4;
+  --e2: #e56553;
+  --f3: #ffe3b1;
+  --e3: #d98c27;
+  --f4: #b6f0ed;
+  --e4: #219996;
+  --f5: #ffd5e8;
+  --e5: #d95792;
+  --f6: #c7e1ff;
+  --e6: #5486db;
+  --f7: #fff0ad;
+  --e7: #d6a029;
+  --f8: #dff1ae;
+  --e8: #80a439;
+  --f9: #d6dafe;
+  --e9: #707ace;
+  font:
+    650 20px/1.35 "Nunito Variable",
+    sans-serif;
+  color: var(--ink);
+  background: var(--paper);
+}
+* {
+  box-sizing: border-box;
+}
+button,
+input {
+  font: inherit;
+  color: inherit;
+}
+button {
+  min-width: 44px;
+  min-height: 44px;
+  cursor: pointer;
+  border: none;
+  background: none;
+  padding: 0;
+}
+button:active {
+  translate: 0 2px;
+}
+:focus-visible {
+  outline: 4px solid #1755ba;
+  outline-offset: 3px;
+  z-index: 3;
+}
+h1,
+h2 {
+  margin: 0;
+  font: 600 clamp(36px, 4vw, 54px)/1.1 var(--display);
+  letter-spacing: -0.025em;
+}
+button:disabled {
+  cursor: wait;
+}
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *:before,
+  *:after {
+    animation: none !important;
+    transition: none !important;
+    scroll-behavior: auto !important;
+  }
+}

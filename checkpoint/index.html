@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="en">
+  <meta charset="utf-8" /><meta
+    name="viewport"
+    content="width=device-width, initial-scale=1"
+  /><title>Element Town · Checkpoint A</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      margin: 0;
+      background: #e9eef2;
+      color: #19334d;
+      font: 16px system-ui;
+    }
+    header {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+      position: sticky;
+      top: 0;
+      padding: 16px 3vw;
+      background: white;
+      border-bottom: 1px solid #becbd3;
+    }
+    strong {
+      margin-right: auto;
+    }
+    div {
+      display: flex;
+      gap: 4px;
+      flex-wrap: wrap;
+    }
+    button {
+      padding: 10px 14px;
+      background: #edf1f6;
+      color: inherit;
+      font: inherit;
+      cursor: pointer;
+      border: none;
+      border-radius: 12px;
+    }
+    button[aria-pressed="true"] {
+      background: #19334d;
+      color: white;
+    }
+    main {
+      padding: 24px;
+    }
+    img {
+      display: block;
+      max-width: 100%;
+      height: auto;
+      margin: auto;
+      box-shadow: 0 5px 30px #19334d20;
+    }
+  </style>
+  <header>
+    <strong>Element Town · Checkpoint A</strong>
+    <div id="screen"></div>
+    <div id="widths"></div>
+  </header>
+  <main>
+    <a><img alt="" /></a>
+  </main>
+  <script>
+    const names = {
+      table: "Table",
+      card: "Sodium",
+      details: "Tell me more",
+      players: "Who is playing?",
+    };
+    let size = 1280,
+      view = "table";
+    function buttons(id, values, current, change) {
+      document.getElementById(id).replaceChildren(
+        ...values.map((v) => {
+          const b = document.createElement("button");
+          b.textContent = names[v] || v + " px";
+          b.setAttribute("aria-pressed", v === current);
+          b.onclick = () => {
+            change(v);
+            draw();
+            window.scrollTo(0, 0);
+          };
+          return b;
+        }),
+      );
+    }
+    function draw() {
+      buttons("screen", Object.keys(names), view, (v) => (view = v));
+      buttons("widths", [1280, 820, 390], size, (v) => (size = v));
+      const img = document.querySelector("img");
+      img.alt = names[view] + " at " + size + " px";
+      img.parentNode.href = img.src = size + "-" + view + ".png";
+    }
+    draw();
+  </script>
+</html>
