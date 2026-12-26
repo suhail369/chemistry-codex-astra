@@ -31,7 +31,13 @@ export function tint(f: Family) {
   } as CSSProperties;
 }
 export const title = (v: string) => v[0].toUpperCase() + v.slice(1);
+// Keep up to five significant digits without adding precision to the source.
+function tileMass(mass: string) {
+  const value = Number(mass);
+  return mass.replace(".", "").length > 5 ? value.toPrecision(5) : mass;
+}
 export function Tile({
+  detailed = false,
   e,
   active = true,
   dim = false,
@@ -39,6 +45,7 @@ export function Tile({
   pick,
   full = false,
 }: {
+  detailed?: boolean;
   e: Element;
   active?: boolean;
   dim?: boolean;
@@ -49,16 +56,20 @@ export function Tile({
   const { progress } = useChild();
   const state = tileStatus(e.z, progress.cards);
   const pos = gridPosition(e.z);
+  const mass = labels && detailed ? tileMass(e.mass) : null;
   return (
     <button
       className={s.tile}
       data-z={e.z}
+      data-detailed={!!mass}
+      data-long={e.name.length > 10}
       data-dim={dim}
       data-state={state}
       tabIndex={active ? 0 : -1}
       aria-label={[
-        e.name,
-        e.symbol,
+        ...(mass
+          ? [e.symbol + " " + e.name + " " + mass + " " + t.massUnits]
+          : [e.name, e.symbol]),
         t.number + " " + e.z,
         e.family,
         ...(state === "outline" ? [] : [t[state]]),
@@ -70,16 +81,25 @@ export function Tile({
       onClick={pick}
     >
       {labels && e.symbol}
+      {mass && (
+        <>
+          {" "}
+          <span className={s.tileName}>{e.name}</span>{" "}
+          <span className={s.tileMass}>{mass}</span>
+        </>
+      )}
       {state === "locked" && <b>✓</b>}
     </button>
   );
 }
 type Cell = { row: number; col: number; z: number | null };
 export function PeriodicTable({
+  detailed = false,
   highlight,
   onPick,
   labels = true,
 }: {
+  detailed?: boolean;
   highlight?: Family;
   onPick: (cell: Cell) => void;
   labels?: boolean;
@@ -89,6 +109,7 @@ export function PeriodicTable({
     <div
       className={s.grid}
       data-testid="table"
+      data-detailed={detailed}
       onFocus={(ev) => {
         const z = Number(ev.target.dataset.z);
         if (z) set(z);
@@ -126,6 +147,7 @@ export function PeriodicTable({
         <Tile
           key={e.z}
           full
+          detailed={detailed}
           e={e}
           active={active === e.z}
           labels={labels}
@@ -146,6 +168,9 @@ export function PeriodicTable({
   );
 }
 export function TableScreen() {
+  const [detailed, setDetailed] = useState(
+    () => localStorage.getItem("town.tileDetails") === "true",
+  );
   const [wide, resize] = useState(window.innerWidth >= 900);
   const [family, select] = useState<Family>();
   const [term, type] = useState("");
@@ -197,6 +222,18 @@ export function TableScreen() {
             />
           </svg>
         </h1>
+        <button
+          className={s.toggle}
+          role="switch"
+          aria-checked={detailed}
+          onClick={() => {
+            setDetailed(!detailed);
+            localStorage.setItem("town.tileDetails", String(!detailed));
+          }}
+        >
+          <span aria-hidden="true" />
+          {t.tileDetails}
+        </button>
         <div
           className={s.search}
           onBlur={(ev) => {
@@ -251,6 +288,7 @@ export function TableScreen() {
       {wide ? (
         <>
           <PeriodicTable
+            detailed={detailed}
             highlight={family}
             onPick={({ z }) => {
               if (z) open(elements[z - 1]);
@@ -271,7 +309,7 @@ export function TableScreen() {
           </div>
         </>
       ) : (
-        <FamilyView onPick={open} />
+        <FamilyView detailed={detailed} onPick={open} />
       )}
       {current && (
         <ElementCard

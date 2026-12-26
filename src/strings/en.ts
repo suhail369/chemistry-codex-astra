@@ -37,6 +37,8 @@ export const people = {
 };
 export const table = {
   title: "Periodic table",
+  tileDetails: "Names and atomic masses",
+  massUnits: "atomic mass units",
   search: "Find an element",
   none: "No elements found",
   number: "number",

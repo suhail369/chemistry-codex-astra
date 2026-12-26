@@ -36,15 +36,17 @@ export function MiniMap({ family, z }: { family: Family; z?: number }) {
   );
 }
 export function FamilyView({
+  detailed = false,
   onPickFamily,
   onPick,
 }: {
+  detailed?: boolean;
   onPickFamily?: (f: Family) => void;
   onPick?: (e: Element) => void;
 }) {
   const [expanded, set] = useState<Family | undefined>("nonmetal");
   return (
-    <div data-testid="families" className={s.families}>
+    <div data-testid="families" data-detailed={detailed} className={s.families}>
       <img src="/town.svg" alt="" />
       {families.map((f, i) => (
         <section key={f} style={tint(f)}>
@@ -67,7 +69,12 @@ export function FamilyView({
               {elements
                 .filter((e) => e.family === f)
                 .map((e) => (
-                  <Tile key={e.z} e={e} pick={() => onPick?.(e)} />
+                  <Tile
+                    detailed={detailed}
+                    key={e.z}
+                    e={e}
+                    pick={() => onPick?.(e)}
+                  />
                 ))}
             </div>
           )}

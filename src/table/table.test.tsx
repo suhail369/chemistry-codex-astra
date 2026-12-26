@@ -81,3 +81,35 @@ test("switch player from an open card", () => {
   fireEvent.click(screen.getByRole("button", { name: "Asha" }));
   expect(changePlayer).toHaveBeenCalledOnce();
 });
+test.each([390, 820, 1280])("toggle names and atomic masses at %i", (width) => {
+  window.innerWidth = width;
+  localStorage.removeItem("town.tileDetails");
+  const mount = () =>
+    render(
+      <MemoryRouter initialEntries={["/table"]}>
+        <TableScreen />
+      </MemoryRouter>,
+    );
+  const view = mount();
+  const toggle = screen.getByRole("switch", {
+    name: "Names and atomic masses",
+  });
+  expect(screen.queryByText("Hydrogen")).toBeNull();
+  fireEvent.click(toggle);
+  expect(toggle.getAttribute("aria-checked")).toBe("true");
+  expect(screen.getByText("Hydrogen").closest("button")?.textContent).toContain(
+    "1.008",
+  );
+  if (width >= 900) {
+    expect(screen.getByText("Rutherfordium")).toBeTruthy();
+    expect(screen.getByText("Sodium").closest("button")?.textContent).toContain(
+      "22.990",
+    );
+  }
+  view.unmount();
+  mount();
+  expect(screen.getByText("Hydrogen")).toBeTruthy();
+  fireEvent.click(screen.getByRole("switch"));
+  expect(screen.queryByText("Hydrogen")).toBeNull();
+  expect(screen.queryByText("1.008")).toBeNull();
+});

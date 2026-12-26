@@ -412,3 +412,131 @@ dd small {
     font-size: 16px;
   }
 }
+.toggle {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0 24px 0 auto;
+  font-weight: 800;
+  font-size: 18px;
+}
+.toggle span {
+  width: 50px;
+  height: 28px;
+  border: 2px solid;
+  border-radius: 30px;
+  display: flex;
+  align-items: center;
+  background: white;
+  padding: 3px;
+}
+.toggle span::before {
+  content: "";
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: var(--ink);
+  transition: transform 0.18s;
+}
+.toggle[aria-checked="true"] span {
+  background: #66deaf;
+}
+.toggle[aria-checked="true"] span::before {
+  transform: translateX(22px);
+}
+.grid[data-detailed="true"] {
+  --row: clamp(92px, 7.2vw, 108px);
+  grid-template-rows: repeat(7, var(--row)) 9px repeat(2, var(--row));
+  gap: 4px;
+}
+.tile[data-detailed="true"] {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  padding: 15px 0 5px;
+  min-width: 0;
+}
+.tileName,
+.tileMass {
+  font:
+    800 clamp(11px, 0.9vw, 13px)/1.05 "Nunito Variable",
+    sans-serif;
+  letter-spacing: -0.035em;
+  max-width: 100%;
+}
+.tileName {
+  flex: 1;
+  display: grid;
+  align-items: center;
+  overflow-wrap: anywhere;
+  hyphens: auto;
+}
+.tileMass {
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0;
+}
+.families[data-detailed="true"] section > div {
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 98px), 1fr));
+}
+.families .tile[data-detailed="true"] {
+  min-height: 108px;
+  padding: 18px 0 8px;
+}
+.families .tileName,
+.families .tileMass {
+  font-size: 14px;
+}
+@media (max-width: 1040px) {
+  .heading {
+    flex-wrap: wrap;
+    row-gap: 8px;
+  }
+  .toggle {
+    margin-right: 12px;
+    font-size: 16px;
+  }
+  .search {
+    width: 248px;
+  }
+}
+@media (max-width: 899px) {
+  .heading {
+    display: grid;
+    grid-template-columns: 1fr auto;
+  }
+  .toggle {
+    grid-column: 1/-1;
+    grid-row: 2;
+    margin: 0;
+    font-size: 18px;
+  }
+  .search {
+    grid-row: 1;
+    grid-column: 2;
+  }
+}
+@media (max-width: 680px) {
+  .heading {
+    display: flex;
+    gap: 10px;
+  }
+  .toggle {
+    order: 1;
+  }
+  .search {
+    width: 100%;
+  }
+}
+.grid .tileName {
+  transform: scaleX(0.84);
+  width: 118%;
+  max-width: 118%;
+  text-wrap: balance;
+}
+.grid .tile[data-long="true"] .tileName {
+  transform: scaleX(0.73);
+  width: 136%;
+  max-width: 136%;
+}
