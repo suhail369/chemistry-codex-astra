@@ -143,6 +143,36 @@ for (const width of [1280, 390])
     await expect(
       page.getByRole("heading", { name: "Review complete!" }),
     ).toBeVisible();
+    await page.getByRole("link", { name: /Back to town/ }).click();
+    async function openStates() {
+      await page.getByRole("link", { name: /States of Matter/i }).click();
+    }
+    await openStates();
+    await exact(page, "Enter the lab →").click();
+    await exact(page, "Try the particle challenge →").click();
+    await exact(page, "Particles in rows").click();
+    await expect(
+      page.getByText("Progress saved", { exact: true }),
+    ).toBeVisible();
+    await page.reload();
+    await exact(page, "Asha").click();
+    await openStates();
+    await exact(page, "Resume the particle challenge").click();
+    await expect(
+      page.getByRole("heading", { name: /shows liquid water/ }),
+    ).toBeVisible();
+    await exact(page, "Particles close together").click();
+    await exact(page, "Particles spread apart").click();
+    await expect(
+      page.getByRole("heading", { name: "Draw what you noticed" }),
+    ).toBeVisible();
+    await exact(page, "Asha").click();
+    await exact(page, "Ravi").click();
+    await openStates();
+    await exact(page, "Enter the lab →").click();
+    await expect(
+      page.getByText("Progress saved", { exact: true }),
+    ).toBeVisible();
     await page.reload();
     await page.getByRole("link", { name: "Parents", exact: true }).click();
     await accessible(page);
@@ -154,6 +184,13 @@ for (const width of [1280, 390])
     const second = page
       .locator("article")
       .filter({ has: page.getByRole("heading", { name: "Ravi" }) });
+    await expect(
+      first.getByText("Particle challenge · 3/3 answered · Complete"),
+    ).toBeVisible();
+    await expect(
+      second.getByText("Lab started", { exact: true }),
+    ).toBeVisible();
+    await expect(second.getByText(/Particle challenge/)).toHaveCount(0);
     await expect(first.getByText("Mission · In You")).toBeVisible();
     await expect(first.getByText("Pack test · In You")).toBeVisible();
     await expect(

@@ -12,6 +12,11 @@ import { addDays } from "../review/day";
 import { today } from "../mission/session";
 import { Avatar } from "../people/Avatar";
 import { summarise } from "./summary";
+import {
+  questionCount,
+  watchStatesProgress,
+  type StatesProgress,
+} from "../states/progress";
 import s from "./parents.module.css";
 const titles = {
   mission: "Mission",
@@ -30,7 +35,12 @@ export function ChildPanel({
   const [progress, setProgress] = useState<Progress>();
   const [latest, setLatest] = useState<Activity[]>();
   const [recent, setRecent] = useState<Activity[]>();
+  const [states, setStates] = useState<StatesProgress>();
   const day = today();
+  useEffect(
+    () => watchStatesProgress(familyId, child.id, setStates),
+    [familyId, child.id],
+  );
   useEffect(
     () => watchProgress(familyId, child.id, "periodic-table", setProgress),
     [familyId, child.id],
@@ -62,6 +72,20 @@ export function ChildPanel({
         <Avatar icon={child.icon} />
         <span>{child.name}</span>
       </h2>
+      <h3>States of Matter</h3>
+      {!states ? (
+        <p role="status">Loading States of Matter progress…</p>
+      ) : !states.started ? (
+        <p>Not started yet</p>
+      ) : states.challengeStarted ? (
+        <p>
+          Particle challenge · {states.answered}/{questionCount} answered
+          {states.answered === questionCount ? " · Complete" : ""}
+        </p>
+      ) : (
+        <p>Lab started</p>
+      )}
+      <h3>Periodic Table</h3>
       {!status ? (
         <p role="status">Loading progress…</p>
       ) : !played ? (

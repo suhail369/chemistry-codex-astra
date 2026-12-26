@@ -1,3 +1,4 @@
+import { StatesLab } from "./states/StatesLab";
 import { Home, packAvailable } from "./home/Home";
 import { Lab } from "./lab/Lab";
 import { Mission } from "./mission/Mission";
@@ -57,6 +58,7 @@ function App() {
   }, []);
   const table = (
     <Routes>
+      <Route path="/states" element={<StatesLab />} />
       <Route path="/table/:symbol?" element={<TableScreen />} />
       <Route
         path="/mission/:pack"

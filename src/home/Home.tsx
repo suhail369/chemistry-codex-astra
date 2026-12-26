@@ -187,7 +187,7 @@ export function Home() {
         {modules.map((m) => (
           <li key={m.id}>
             {m.status === "open" ? (
-              <Link to="/table">
+              <Link to={m.id === "states" ? "/states" : "/table"}>
                 <img src="/mark.svg" width="40" alt="" />
                 {m.title}
               </Link>
