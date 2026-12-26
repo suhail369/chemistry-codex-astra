@@ -8,3 +8,6 @@ export const phases = [
   "Acids and bases",
   "Chemistry detective",
 ];
+export const refresh = "Please refresh to update";
+export const failed =
+  "Could not save. Please check your connection and try again.";

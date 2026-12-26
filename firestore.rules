@@ -1,0 +1,39 @@
+rules_version = '2';
+service cloud.firestore {
+ match /databases/{database}/documents {
+  function verified() { return request.auth != null && request.auth.token.email_verified == true; }
+  function email() { return request.auth.token.email.lower(); }
+  function member(f) { return verified() && email() in f.memberEmails; }
+  function owner(f) { return member(f) && request.auth.uid == f.ownerUid; }
+  function writable() { return request.resource.data.schemaVersion == 1; }
+  match /families/{id} {
+   function ref() { return /databases/$(database)/documents/families/$(id); }
+   function eligible() {
+    return verified() && id == request.auth.uid &&
+     email() in get(/databases/$(database)/documents/config/access).data.ownerEmails;
+   }
+   allow read: if member(resource.data);
+   // Only an allowlisted owner may check for a missing setup document.
+   allow get: if eligible() && !exists(ref());
+   allow create: if eligible() && writable() && request.resource.data.ownerUid == id && member(request.resource.data);
+   allow update: if owner(resource.data) && resource.data.schemaVersion == 1 && writable()
+    && request.resource.data.ownerUid == id && member(request.resource.data);
+   allow delete: if owner(resource.data) && resource.data.schemaVersion == 1;
+   match /children/{child} {
+    function current() { return member(get(ref()).data) && get(ref()).data.schemaVersion == 1; }
+    allow read: if member(get(ref()).data);
+    allow create: if member(getAfter(ref()).data) && getAfter(ref()).data.schemaVersion == 1 && writable();
+    allow update: if current() && writable() && resource.data.schemaVersion == 1;
+    allow delete: if current() && owner(get(ref()).data) && resource.data.schemaVersion == 1;
+    match /{kind}/{key} {
+     function valid() { return current() && kind in ['progress','activity']
+      && get(/databases/$(database)/documents/families/$(id)/children/$(child)).data.schemaVersion == 1; }
+     allow read: if member(get(ref()).data);
+     allow create: if valid() && writable();
+     allow update: if valid() && writable() && resource.data.schemaVersion == 1;
+     allow delete: if valid() && owner(get(ref()).data) && resource.data.schemaVersion == 1;
+    }
+   }
+  }
+ }
+}
