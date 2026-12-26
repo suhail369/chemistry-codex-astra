@@ -5,15 +5,28 @@ import { modules } from "../modules/registry";
 import { useChild } from "../people/ChildContext";
 import { today } from "../mission/session";
 import { nextDate } from "../lab/Lab";
-import { canOpenNextPack, dueCards } from "../review/schedule";
+import { canOpenNextPack, dueCards, phaseComplete } from "../review/schedule";
 import { townTestOpen } from "../test/buildTest";
-import { packEntries, packNumbers } from "../data/core";
+import { packEntries, packNumbers, PACK_TITLES } from "../data/core";
 import type { Progress } from "../firebase/progress";
 import { Speaker } from "../audio/Speaker";
 import { useSpeechAvailable } from "../audio/speech";
 import { Picture } from "../activities/Picture";
 import a from "../activities/game.module.css";
 import s from "./home.module.css";
+export function packAvailable(progress: Progress, pack: number, day: string) {
+  if (packEntries(pack).length !== 5) return false;
+  if (pack === 1 || progress.packs[pack]?.startedOn) return true;
+  const last = progress.packs[pack - 1];
+  return (
+    !!last &&
+    canOpenNextPack(
+      progress.cards,
+      { startedOn: last.startedOn, testPassed: !!last.testPassedOn },
+      day,
+    )
+  );
+}
 export function nextStop({ packs, cards }: Progress, day: string) {
   const numbers = packNumbers.map((_, i) => i + 1);
   const test = numbers.find(
@@ -24,19 +37,8 @@ export function nextStop({ packs, cards }: Progress, day: string) {
   const next = numbers.find(
     (n) => !packs[n]?.learned && packEntries(n).length === 5,
   );
-  if (next) {
-    const last = packs[next - 1];
-    if (
-      next === 1 ||
-      (last &&
-        canOpenNextPack(
-          cards,
-          { startedOn: last.startedOn, testPassed: !!last.testPassedOn },
-          day,
-        ))
-    )
-      return "/mission/" + next;
-  }
+  if (next && packAvailable({ packs, cards }, next, day))
+    return "/mission/" + next;
   if (
     townTestOpen(packs[6]?.testPassedOn ?? null, day) &&
     !packs.town?.testPassedOn
@@ -58,22 +60,40 @@ export function Home() {
     };
   }, []);
   const path = nextStop(progress, day);
-  const pack = progress.packs[1];
+  const packNumber = Number(path.split("/").at(-1)) || 1;
+  const pack = progress.packs[packNumber];
+  const tag =
+    packNumber === 1
+      ? t.tag
+      : `Pack ${packNumber} · ${PACK_TITLES[packNumber]}`;
+  const completed = phaseComplete(
+    progress.cards,
+    !!progress.packs.town?.testPassedOn,
+  );
   const [badge, title, desc, button] =
     path === "/lab"
       ? [t.tag, t.ready, t.reviewHint, t.review]
       : path === "/table"
-        ? [quiz.passed, t.fresh, nextDate(progress.cards, day), t.open]
+        ? [
+            completed ? "Phase complete" : quiz.passed,
+            t.fresh,
+            nextDate(progress.cards, day),
+            t.open,
+          ]
         : path === "/test/town"
           ? [t.phase, quiz.town, t.readyTown, t.test]
           : path.startsWith("/test")
-            ? [
-                t.tag,
-                t.testTitle,
-                t.testHint,
-                pack?.attempt ? t.resume : t.test,
-              ]
-            : [t.tag, t.title, t.discover, pack ? t.restart : t.start];
+            ? [tag, t.testTitle, t.testHint, pack?.attempt ? t.resume : t.test]
+            : [
+                tag,
+                packNumber === 1 ? t.title : PACK_TITLES[packNumber],
+                t.discover,
+                packNumber === 1
+                  ? pack
+                    ? t.restart
+                    : t.start
+                  : `Start Pack ${packNumber}`,
+              ];
   return (
     <main className={s.home}>
       <section className={s.banner}>
@@ -117,15 +137,26 @@ export function Home() {
             {table.title}
           </Link>
         )}
-        {pack?.learned && path !== "/test/1" && (
-          <Link className={s.tool} to="/mission/1">
-            ↻ {t.again}
-          </Link>
-        )}
-        {pack?.testPassedOn && path !== "/test/1" && (
-          <Link className={s.tool} to="/test/1">
-            {t.retake}
-          </Link>
+        {progress.packs[1]?.learned && (
+          <details className={s.method}>
+            <summary>Revisit a pack</summary>
+            <ul>
+              {packNumbers
+                .map((_, i) => i + 1)
+                .filter((n) => progress.packs[n]?.learned)
+                .map((n) => (
+                  <li key={n}>
+                    <Link to={`/mission/${n}`}>{PACK_TITLES[n]}</Link>
+                    {progress.packs[n]?.testPassedOn && (
+                      <>
+                        {" "}
+                        · <Link to={`/test/${n}`}>Retake test</Link>
+                      </>
+                    )}
+                  </li>
+                ))}
+            </ul>
+          </details>
         )}
         {available && (
           <button

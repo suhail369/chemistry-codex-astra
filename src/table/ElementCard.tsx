@@ -105,16 +105,9 @@ export function ElementCard({
                 e.state === "unknown" ? t.unknown : e.state,
                 entry?.say,
                 entry?.hook,
-                z === 11 ? t.salt.fact : null,
+                entry?.hazard,
                 more
-                  ? [
-                      t.mass,
-                      e.mass,
-                      t.protons,
-                      e.z,
-                      entry?.more,
-                      z === 11 ? t.salt.extra : null,
-                    ].join(" ")
+                  ? [t.mass, e.mass, t.protons, e.z, entry?.more].join(" ")
                   : null,
               ]
                 .filter(Boolean)
@@ -122,7 +115,7 @@ export function ElementCard({
             />
           </div>
           {entry && <p>{entry.say}</p>}
-          {z === 11 && <p>{t.salt.fact}</p>}
+          {entry?.hazard && <p className={s.clue}>{entry.hazard}</p>}
           <dl>
             <div>
               <dt>{t.family}</dt>
@@ -154,7 +147,6 @@ export function ElementCard({
                     </div>
                   </dl>
                   {entry && <p>{entry.more}</p>}
-                  {z === 11 && <p>{t.salt.extra}</p>}
                 </>
               )}
               <button

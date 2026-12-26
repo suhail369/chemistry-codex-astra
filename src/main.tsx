@@ -1,4 +1,4 @@
-import { Home } from "./home/Home";
+import { Home, packAvailable } from "./home/Home";
 import { Lab } from "./lab/Lab";
 import { Mission } from "./mission/Mission";
 import { TestScreen } from "./test/TestScreen";
@@ -29,8 +29,18 @@ function Challenge() {
     townTestOpen(progress.packs[6]?.testPassedOn ?? null, today())
   )
     return <TestScreen pack={null} />;
-  if (pack === "1" && progress.packs[1]?.learned) return <TestScreen />;
+  if (pack && /^[1-6]$/.test(pack) && progress.packs[pack]?.learned)
+    return <TestScreen key={pack} pack={Number(pack)} />;
   return <Navigate to="/" replace />;
+}
+function Learn() {
+  const pack = Number(useParams().pack);
+  const { progress } = useChild();
+  return packAvailable(progress, pack, today()) ? (
+    <Mission key={pack} pack={pack} />
+  ) : (
+    <Navigate to="/" replace />
+  );
 }
 function App() {
   const loc = useLocation();
@@ -49,10 +59,10 @@ function App() {
     <Routes>
       <Route path="/table/:symbol?" element={<TableScreen />} />
       <Route
-        path="/mission/1"
+        path="/mission/:pack"
         element={
           <main className={styles.stage}>
-            <Mission />
+            <Learn />
           </main>
         }
       />

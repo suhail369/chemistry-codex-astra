@@ -1,3 +1,4 @@
+import { packPictures } from "./packPictures";
 import type { ReactNode } from "react";
 const art: Record<string, ReactNode> = {
   Letters: (
@@ -133,7 +134,18 @@ export function Picture({ name }: { name: string }) {
       strokeLinecap="round"
       strokeLinejoin="round"
     >
-      {art[name] ?? <circle cx="60" cy="60" r="40" fill="#ffda60" />}
+      {art[
+        (
+          {
+            "Copper wire": "Wire",
+            "Helium balloon": "Helium",
+            "Pure gold": "Gold",
+            "Pure water": "Water",
+            "Pure helium": "Helium",
+          } as Record<string, string>
+        )[name] ?? name
+      ] ??
+        packPictures[name] ?? <circle cx="60" cy="60" r="40" fill="#ffda60" />}
     </svg>
   );
 }

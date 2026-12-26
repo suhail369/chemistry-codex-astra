@@ -14,10 +14,23 @@ test("priority and locks", () => {
   expect(nextStop({ cards: [], packs: {} }, day)).toBe("/mission/1");
   expect(nextStop({ cards: [due], packs: { 1: pack } }, day)).toBe("/test/1");
   expect(nextStop({ cards: [due], packs: { 1: passed } }, day)).toBe("/lab");
-  expect(nextStop({ cards: [], packs: { 1: passed } }, day)).toBe("/table");
-  expect(nextStop({ cards: [], packs: { 1: passed, 6: passed } }, day)).toBe(
-    "/test/town",
-  );
+  expect(nextStop({ cards: [], packs: { 1: passed } }, day)).toBe("/mission/2");
+  expect(
+    nextStop(
+      {
+        cards: [],
+        packs: {
+          1: passed,
+          2: passed,
+          3: passed,
+          4: passed,
+          5: passed,
+          6: passed,
+        },
+      },
+      day,
+    ),
+  ).toBe("/test/town");
 });
 test("later titles are not links", () => {
   const child = {

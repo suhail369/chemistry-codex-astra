@@ -42,6 +42,7 @@ export function Meet({ entry, next }: { entry: CoreEntry; next: () => void }) {
             e.family,
             entry.say,
             entry.hook,
+            entry.hazard,
           ].join(". ")}
         />
       </div>
@@ -54,6 +55,7 @@ export function Meet({ entry, next }: { entry: CoreEntry; next: () => void }) {
       </div>
       <strong>{title(e.family)}</strong>
       <p>{entry.say}</p>
+      {entry.hazard && <p className={s.hook}>{entry.hazard}</p>}
       <div className={s.hook}>
         <b>{t.remember}</b>
         {entry.hook}

@@ -129,7 +129,7 @@ export function TestScreen({ pack = 1 }: { pack?: number | null }) {
       />
     );
   const title = passed ? q.pass : q.again;
-  const tip = passed && previous.tries === 0 ? q.tip : "";
+  const tip = passed && pack && !previous.testPassedOn ? q.tip : "";
   return (
     <section className={a.panel}>
       <div className={a.prompt}>
